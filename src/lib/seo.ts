@@ -1,6 +1,21 @@
 import type { Metadata } from "next";
 
-const SITE_URL = "https://tienepal.com";
+import { company } from "@/data/company";
+
+export const SITE_URL = company.social.website;
+
+export function pageMetadata(path: string, title: string, description: string): Metadata {
+  const socialTitle = title + " · TIE Nepal";
+  const images = [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "Target International Education, Pokhara" }];
+  return {
+    title, description, alternates: { canonical: path },
+    openGraph: {
+      type: "website", locale: "en_NP", siteName: "TIE Nepal",
+      url: path, title: socialTitle, description, images,
+    },
+    twitter: { card: "summary_large_image", title: socialTitle, description, images },
+  };
+}
 
 export const organizationJsonLd = {
   "@context": "https://schema.org",
@@ -8,12 +23,12 @@ export const organizationJsonLd = {
   name: "Target International Education",
   alternateName: "TIE Nepal",
   url: SITE_URL,
-  logo: `${SITE_URL}/logo.png`,
+  logo: `${SITE_URL}/gallery/tie-logo.png`,
   description:
     "Target International Education (TIE) is a Government of Nepal approved, ECAN-member and ICEF-certified educational consultancy in Pokhara helping students study abroad in Japan, Denmark, the UK, Ireland, Australia, New Zealand, the USA and Canada.",
   foundingDate: "2012-02-08",
-  email: "info@tienepal.com",
-  telephone: "+977-61-585077",
+  email: company.contact.email,
+  telephone: company.contact.telPrimary,
   address: {
     "@type": "PostalAddress",
     streetAddress: "Chipledhunga",
@@ -22,7 +37,7 @@ export const organizationJsonLd = {
   },
   contactPoint: {
     "@type": "ContactPoint",
-    telephone: "+977-9856032278",
+    telephone: company.contact.telMobile,
     contactType: "customer service",
     availableLanguage: ["English", "Nepali", "Hindi"],
   },
@@ -36,11 +51,7 @@ export const organizationJsonLd = {
     "United States",
     "Canada",
   ],
-  sameAs: [
-    "https://www.facebook.com/targetintl/",
-    "https://www.instagram.com/targetintl/",
-    "https://tienepal.com/",
-  ],
+  sameAs: [company.social.facebook, company.social.instagram],
 };
 
 export const homeMetadata: Metadata = {
@@ -87,7 +98,7 @@ export const homeMetadata: Metadata = {
     card: "summary_large_image",
     title: "Your Future Has No Borders — TIE Nepal",
     description:
-      "Study abroad with Pokhara's ICEF-certified experts. 8 destinations, full visa support, 13+ years of trust.",
+      "Study abroad with Pokhara's ICEF-certified experts. 8 destinations, full visa support, based in Pokhara since 2012.",
     images: ["/og-image.jpg"],
   },
   robots: {
@@ -95,5 +106,5 @@ export const homeMetadata: Metadata = {
     follow: true,
     googleBot: { index: true, follow: true, "max-image-preview": "large" },
   },
-  alternates: { canonical: SITE_URL },
+
 };

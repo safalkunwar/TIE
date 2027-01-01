@@ -2,32 +2,12 @@
 
 import Image from "next/image";
 import SectionHeading from "@/components/ui/SectionHeading";
-import Icon from "@/components/ui/Icon";
-import { company } from "@/data/company";
-import VideoTestimonials from "@/components/VideoTestimonial";
 import CredentialCard from "@/components/CredentialCard";
-
-type Props = {
-  videoTestimonials?: Array<{
-    id: string;
-    name: string;
-    personType: "student" | "parent";
-    country: string;
-    university?: string;
-    result?: string;
-    quote?: string;
-    videoUrl: string;
-    thumbnailUrl: string;
-    featured: boolean;
-    displayOrder: number;
-    published: boolean;
-  }>;
-};
 
 const credentials = [
   {
     title: "ECAN Member",
-    desc: "Educational Consultancies Association of Nepal — verified ethical practice.",
+    desc: "Member of the Educational Consultancy Association of Nepal.",
     icon: "shield" as const,
   },
   {
@@ -47,7 +27,7 @@ const credentials = [
   },
 ];
 
-export default function SocialProof({ videoTestimonials = [] }: Props) {
+export default function SocialProof() {
   return (
     <section id="why" className="section relative">
       <div className="container-x">
@@ -55,11 +35,11 @@ export default function SocialProof({ videoTestimonials = [] }: Props) {
           eyebrow="Why students trust TIE"
           title={
             <>
-              Credentials that mean{" "}
-              <span className="text-gradient-ocean">something.</span>
+              Our credentials{" "}
+              <span className="text-gradient-ocean">and affiliations.</span>
             </>
           }
-          description="We're not just another agency. Our accreditations and 13-year track record mean your application is in qualified hands."
+          description="Our team has guided students from Pokhara since 2012."
         />
 
         <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -74,13 +54,13 @@ export default function SocialProof({ videoTestimonials = [] }: Props) {
             Official partners & affiliations
           </p>
           <div className="overflow-x-auto py-2">
-            <div className="flex w-max gap-8 px-4">
+            <div className="flex w-full justify-center px-4">
               <Image
                 src="/gallery/membership.jpg"
                 alt="ECAN, ICEF, British Council, IDP, PTE, Duolingo, OET, Government of Nepal"
                 width={1600}
                 height={200}
-                className="h-16 w-auto object-contain"
+                className="h-auto max-h-20 w-full object-contain"
               />
             </div>
           </div>

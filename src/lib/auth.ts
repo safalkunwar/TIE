@@ -1,17 +1,10 @@
 import { cookies } from "next/headers";
+import { validSession } from "./session";
 
-/**
- * Verifies the admin session cookie set by `loginAdmin`.
- * Returns the secret on success, null on failure.
- *
- * Safe to call from both Server Components and Server Actions — `cookies()`
- * reads the request-scoped cookie jar.
- */
-export function requireAdmin(): string | null {
-  const token = cookies().get("admin_token")?.value;
-  const secret = process.env.ADMIN_SECRET || "tie-admin-123";
-  if (token && token === secret) {
-    return secret;
-  }
-  return null;
+export async function requireAdmin() {
+  return validSession((await cookies()).get("admin_token")?.value);
+}
+
+export async function assertAdmin() {
+  if (!(await requireAdmin())) throw new Error("Admin sign-in required");
 }

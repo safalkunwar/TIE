@@ -1,26 +1,12 @@
-import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
+import { NextResponse, type NextRequest } from "next/server";
+import { validSession } from "./lib/session";
 
-export function middleware(request: NextRequest) {
-  const adminToken = request.cookies.get('admin_token')?.value;
-
-  // Protect /admin/destinations
-  if (request.nextUrl.pathname.startsWith('/admin/destinations')) {
-    if (!adminToken || adminToken !== process.env.ADMIN_SECRET) {
-      return NextResponse.redirect(new URL('/admin', request.url));
-    }
-  }
-
-  // If already logged in, redirect /admin to /admin/destinations
-  if (request.nextUrl.pathname === '/admin') {
-    if (adminToken && adminToken === process.env.ADMIN_SECRET) {
-      return NextResponse.redirect(new URL('/admin/destinations', request.url));
-    }
-  }
-
+export async function middleware(request: NextRequest) {
+  const signedIn = await validSession(request.cookies.get("admin_token")?.value);
+  const isLogin = request.nextUrl.pathname === "/admin";
+  if (signedIn && isLogin) return NextResponse.redirect(new URL("/admin/dashboard", request.url));
+  if (!signedIn && !isLogin) return NextResponse.redirect(new URL("/admin", request.url));
   return NextResponse.next();
 }
 
-export const config = {
-  matcher: ['/admin/:path*'],
-};
+export const config = { matcher: ["/admin/:path*"] };

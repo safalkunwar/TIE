@@ -1,16 +1,7 @@
-﻿/**
- * Structured educational enrichment for every destination.
- *
- * IMPORTANT: This file contains ONLY typed static data + types. No business
- * logic. The shape mirrors what a future CMS / API / Prisma relation would
- * return, so swapping the static object for a fetch later requires no changes
- * in the UI components — they consume DestinationDetail via props.
- *
- * Content is educational information re-authored for TIE Nepal. Each section is
- * optional so partial data never breaks the page.
- */
+import { destinations } from "./destinations";
 
 export type DestinationDetail = {
+  tagline: string;
   overview: string;
   whyStudy: string;
   educationSystem: string;
@@ -31,659 +22,235 @@ export type DestinationDetail = {
   applicationTimeline: { step: string; detail: string }[];
   intakes: string;
   faqs: { question: string; answer: string }[];
+  currency: string;
+  language: string;
+  authority: string;
+  officialGuide: string;
 };
 
-const australia: DestinationDetail = {
-  overview:
-    "Australia combines world-class universities with a relaxed, multicultural lifestyle and some of the strongest post-study work rights in the world. Degrees are globally Recognised, campuses are research-intensive, and international students are protected by the national ESOS framework and Tuition Protection Service.",
-  whyStudy:
-    "Eight of Australia's universities rank in the global top 100. Tuition fees are competitive for an English-speaking destination, the climate is welcoming, and graduates can stay and work for up to four years on a Temporary Graduate visa — a major advantage for building an international career.",
-  educationSystem:
-    "Australia follows the Bologna-aligned tertiary system with Bachelor's (3–4 yrs), Master's by coursework or research (1–2 yrs) and PhD (3–4 yrs). The academic year is split into two main semesters (Feb–Jun, Jul–Nov) with many courses also offering a third trimester intake.",
-  topUniversities: [
-    { name: "University of Melbourne", note: "Group of Eight; top-ranked nationally" },
-    { name: "UNSW Sydney", note: "Strong in engineering, business & tech" },
-    { name: "University of Sydney", note: "Broad programs, global exchange network" },
-    { name: "Monash University", note: "Largest Go8, pharmacy & medicine strength" },
-    { name: "Australian National University", note: "Research-intensive, Canberra-based" },
-    { name: "University of Queensland", note: "Life sciences and agriculture leader" },
-  ],
-  scholarships:
-    "Options include the Destination Australia Program, university merit and research scholarships, and country-specific awards. Many institutions offer automatic tuition fee reductions for international students based on academic performance.",
-  tuitionFees:
-    "Undergraduate tuition typically ranges AUD 20,000–45,000 per year depending on discipline; medicine, veterinary and some lab-based degrees sit at the higher end. Living costs add roughly AUD 21,000+ per year as required by the student visa financial capacity evidence.",
-  livingCosts:
-    "Students should budget AUD 1,700–2,600 per month for Accommodation, food, transport and utilities. Sydney and Melbourne are the most expensive; regional cities such as Adelaide, Hobart and the Gold Coast offer lower costs and extra post-study work rights.",
-  accommodation:
-    "Choices include on-campus residential colleges, purpose-built student apartments, shared houses and homestays. Booking 3–6 months ahead is recommended in capital cities, and universities operate accredited Accommodation services to help international students.",
-  studentLife:
-    "Campuses are lively with hundreds of clubs, intervarsity sport, cultural festivals and strong international student support offices. Australia's outdoors culture — beaches, hiking and sport — is a big part of student wellbeing.",
-  climate:
-    "Most of Australia is arid to temperate. The south (Melbourne, Sydney, Adelaide) has four seasons; the north (Darwin, Cairrns) is tropical with a wet/dry split. Summers can be hot, so campus life adapts around the warmer months.",
-  workWhileStudying:
-    "Student visa holders may work 48 hours per fortnight during semester and unlimited hours during scheduled course breaks, helping offset living costs and build local experience.",
-  visaProcess:
-    "Apply for a Student visa (subclass 500) after receiving a Confirmation of Enrolmlent (CoE) from your institution. You'll need financial capacity evidence, English proficiency, OSHC health insurance and a Genuine Student statement. Processing is commonly a few weeks.",
-  prOpportunities:
-    "The Temporary Graduate visa (subclass 485) grants 2–4 years of post-study work. Skilled migration through the points-tested system, employer sponsorship and state nomination provide pathways from graduate work to permanent residency.",
-  popularCourses: [
-    "Accounting & Finance",
-    "Engineering (Civil, Mechanical, Software)",
-    "Information Technology & Data Science",
-    "Nursing & Health Sciences",
-    "Business & MBA",
-    "Environmental & Marine Science",
-  ],
-  admissionRequirements: [
-    "Completed 12 years of schooling (or equivalent) for Bachelor's entry",
-    "Relevant prior qualification for postgraduate study",
-    "Demonstrated English proficiency (IELTS / PTE / TOEFL)",
-    "Portfolio or audition for design, art and some creative programs",
-  ],
-  requiredDocuments: [
-    "Academic transcripts and certificates",
-    "English test result",
-    "Valid passport",
-    "Statement of purpose / Genuine Student statement",
-    "Financial capacity evidence",
-    "OSHC health insurance confirmation",
-  ],
-  englishRequirements:
-    "Most universities require IELTS 6.5 overall (no band below 6.0) or PTE Academic 58+. Higher scores are expected for health, teaching and law programs.",
-  applicationTimeline: [
-    { step: "Research & shortlist", detail: "Choose course and institution; note intake and deadlines." },
-    { step: "Prepare documents", detail: "Transcripts, English test, SOP and financial evidence." },
-    { step: "Apply", detail: "Submit direct or via TIE counsellors; receive offer." },
-    { step: "Accept & pay", detail: "Sign offer, pay deposit, receive CoE." },
-    { step: "Visa lodgement", detail: "Apply for subclass 500 with OSHC and financials." },
-    { step: "Pre-departure", detail: "Accommodation, flights, orientation." },
-  ],
-  intakes: "February and July are the main intakes, with a smaller November/trimester option at many universities.",
-  faqs: [
-    {
-      question: "Can I work while studying in Australia?",
-      answer:
-        "Yes. Student visa holders can work 48 hours per fortnight during semester and unlimited hours in breaks.",
-    },
-    {
-      question: "How long can I stay after graduation?",
-      answer:
-        "The Temporary Graduate visa (485) allows 2–4 years of post-study work depending on qualification and location.",
-    },
-  ],
-};
+type CountryNotes = Omit<DestinationDetail, "topUniversities" | "tuitionFees" | "livingCosts" |
+  "requiredDocuments" | "admissionRequirements" | "applicationTimeline" | "intakes">;
 
-const canada: DestinationDetail = {
-  overview:
-    "Canada is consistently ranked among the best places to study and live, with publicly funded universities, a transparent immigration system and a clear path from study to permanent residence. Its cities are safe, bilingual and celebrated for diversity.",
-  whyStudy:
-    "Canadian degrees are respected worldwide, tuition is comparatively affordable among English-speaking destinations, and the Post-graduation Work Permit (PGWP) lets graduates work for up to three years — a direct stepping stone to permanent residency through Express Entry.",
-  educationSystem:
-    "Canada offers three-year Bachelor's, four-year Honours Bachelor's, Master's (1–2 yrs) and PhD (4–6 yrs). The academic year runs September–April with a Winter (Jan) and sometimes Summer (May) intake. Provinces run their own education frameworks, so requirements vary slightly.",
-  topUniversities: [
-    { name: "University of Toronto", note: "Largest research university; global top 25" },
-    { name: "University of British Columbia", note: "Vancouver; strong in sustainability & tech" },
-    { name: "McGill University", note: "Montreal; historic, research-intensive" },
-    { name: "University of Alberta", note: "Energy, AI and health strength" },
-    { name: "University of Waterloo", note: "Co-op and engineering powerhouse" },
-    { name: "McMaster University", note: "Renowned for health sciences" },
-  ],
-  scholarships:
-    "Funding includes Vanier Canada Graduate Scholarships, provincial graduate awards, and automatic entrance scholarships at most universities. Some colleges and universities also offer need-based and country-specific bursaries.",
-  tuitionFees:
-    "International Undergraduate tuition commonly falls between CAD 21,000–45,000 per year. Professional programs (engineering, business, health) sit higher; living costs vary most between Toronto/Vancouver and smaller cities.",
-  livingCosts:
-    "Plan for CAD 1,500–2,500 per month covering rent, groceries, transit and utilities. The rent is the largest variable — sharing Accommodation or studying in mid-sized cities significantly reduces monthly spend.",
-  accommodation:
-    "Options include university residences, off-campus apartments, shared housing and homestays. On-campus spots fill quickly, so applying early and arranging a short-term stay on arrival is wise.",
-  studentLife:
-    "Canadian campuses emphasise community, with student unions, intramural sport, cultural associations and volunteer networks. Winter activities — skating, skiing, hockey — are central to student social life.",
-  climate:
-    "Canada has long, cold winters and warm summers. Mildest conditions are on the west coast (Vancouver); the prairies and east (e.g. Montreal, Toronto) see real snow and sub-zero temperatures for several months.",
-  workWhileStudying:
-    "Full-time students can work up to 24 hours per week during term and full-time during scheduled breaks, helping with living costs and Canadian work experience.",
-  visaProcess:
-    "After an acceptance letter, apply for a Study Permit (often with a visitor visa or eTA). You'll need proof of funds, a letter of explanation, medical exam where required and, for some programs, a provincial attestation letter.",
-  prOpportunities:
-    "The PGWP (up to 3 years) plus Canadian work experience strengthens Express Entry and provincial Nominee Program (PNP) profiles, making Canada one of the most immigration-friendly study destinations.",
-  popularCourses: [
-    "Computer Science & AI",
-    "Engineering (Software, Electrical, Civil)",
-    "Business Analytics & Finance",
-    "Health & Nursing",
-    "Data Science",
-    "Environmental & Climate Studies",
-  ],
-  admissionRequirements: [
-    "Recognised secondary school completion for Bachelor's",
-    "Relevant Bachelor's for Master's programs",
-    "English or French proficiency (IELTS / PTE / Duolingo)",
-    "GRE/GMAT for many graduate programs",
-  ],
-  requiredDocuments: [
-    "Academic transcripts and certificates",
-    "Proof of language proficiency",
-    "Valid passport",
-    "Proof of financial support",
-    "Letter of explanation / SOP",
-    "provincial attestation Letter (where required)",
-  ],
-  englishRequirements:
-    "Typical requirement is IELTS 6.5 overall (6.0 per band) or equivalent. French-taugght programs in Quebec accept DELF/DALF or TEF.",
-  applicationTimeline: [
-    { step: "Shortlist", detail: "Pick institutions and programs; note deadlines." },
-    { step: "Documents", detail: "Transcripts, test scores, SOP, references." },
-    { step: "Apply", detail: "Direct or via TIE; receive letter of acceptance." },
-    { step: "Accept", detail: "Pay deposit; obtain acceptance letter." },
-    { step: "Study Permit", detail: "Lodge application with proof of funds." },
-    { step: "Travel", detail: "Arrange housing, health cover, arrival." },
-  ],
-  intakes: "September (Fall) is primary; January (Winter) and May (Summer) are available for many programs.",
-  faqs: [
-    {
-      question: "Is it easy to get PR after studying in Canada?",
-      answer:
-        "Canada is among the most immigration-friendly destinations — PGWP work experience boosts Express Entry and PNP profiles significantly.",
-    },
-    {
-      question: "Can I bring family members?",
-      answer:
-        "Study Permit holders may be able to bring a spouse (with open work Permit) and children (with study access) depending on program length and funds.",
-    },
-  ],
-};
-
-const uk: DestinationDetail = {
-  overview:
-    "The United Kingdom offers centuries-old universities, globally Recognised qualifications and the shortest taugght Master's degrees in the English-speaking world (one year). London and other cities are international hubs for finance, creative industries and research.",
-  whyStudy:
-    "A UK degree is respected everywhere, the one-year Master's saves a full year of time and cost, and the Graduate Route lets graduates stay and work for two years (three for PhD). The education system is Riogorous and research-led.",
-  educationSystem:
-    "Structure is Bachelor's (3 yrs England/NI, 4 yrs Scotland), taugght Master's (1 yr) and PhD (3–4 yrs). The academic year runs October to June/July with three terms. Applications for most Undergraduate courses go through UCAS.",
-  topUniversities: [
-    { name: "University of Oxford", note: "Olddest English-speaking university" },
-    { name: "University of Cambridge", note: "Collegiate, research-intensive" },
-    { name: "Imperial College London", note: "STEM and medicine leader" },
-    { name: "UCL (University College London)", note: "Broad, Highhly international" },
-    { name: "University of Edinburgh", note: "Scotland; strong research" },
-    { name: "University of Manchester", note: "Large, industry-connected" },
-  ],
-  scholarships:
-    "Flagship awards include Chevening, the GREAT Scholarships, Commonwealth Scholarships and substantial university-specific merit funding. Many master's students also access research or departmental bursaries.",
-  tuitionFees:
-    "International Undergraduate tuition is roughly £14,000–38,000 per year; taugght Master's £16,000–40,000. Lab-based and clinical programs cost more. The one-year Master's lowers total living cost versus two-year models.",
-  livingCosts:
-    "Budget £1,000–1,800 per month outside London and £1,300–2,200 in London for rent, food, transport and study materials. The UK's compact size keeps travel affordable.",
-  accommodation:
-    "University halls are common in year one; later students rent privately or share. Purpose-built student Accommodation (PBSA) is widespread in city centres with all-inclusive billing.",
-  studentLife:
-    "Student unions run clubs, societies, sports and nightlife. The UK's rail and coach networks make weekend trips across the country and to Europe cheap and easy.",
-  climate:
-    "Temperate maritime — cool, cloudy and wet, with mild summers and rarely extreme cold. Days are short in winter; rain is frequent but light.",
-  workWhileStudying:
-    "Student visa holders may work 20 hours per week during term and full-time in holidays, gaining UK work experience alongside studies.",
-  visaProcess:
-    "Apply for a Student visa after receiving a Confirmation of Acceptance for Studies (CAS). You'll need proof of funds, English evidence and a valid passport; decisions are usually within three weeks.",
-  prOpportunities:
-    "The Graduate Route gives 2 years (3 for PhD) of work rights. The Skilled Worker visa, with employer sponsorship, is the main route from study to settlement (ILR after qualifying residence).",
-  popularCourses: [
-    "Business & Management",
-    "Finance & Economics",
-    "Law (LLM)",
-    "Data Science & AI",
-    "Engineering",
-    "Media, Art & Design",
-  ],
-  admissionRequirements: [
-    "Secondary school completion (or foundation year) for Bachelor's",
-    "Relevant Bachelor's for Master's",
-    "English proficiency (IELTS / PTE / OET)",
-    "Portfolio for art, design and architecture",
-  ],
-  requiredDocuments: [
-    "Academic transcripts and certificates",
-    "English test result",
-    "Valid passport",
-    "Statement of purpose",
-    "Reference letters (common for Master's)",
-    "Proof of funds",
-  ],
-  englishRequirements:
-    "Usually IELTS 6.5–7.0 overall (6.0–6.5 per band) or PTE 59–67. Higher for Oxford/Cambridge, medicine and law.",
-  applicationTimeline: [
-    { step: "Research", detail: "Choose course; check UCAS or direct deadlines." },
-    { step: "Prepare", detail: "Transcripts, English test, SOP, references." },
-    { step: "Apply", detail: "UCAS (UG) or direct (PG); receive offer." },
-    { step: "Accept & CAS", detail: "Meet conditions; get Confirmation of Acceptance." },
-    { step: "Visa", detail: "Student visa with funds evidence." },
-    { step: "Travel", detail: "Housing, BRP/eVisa, orientation." },
-  ],
-  intakes: "September is the main intake; some programs also offer January starts.",
-  faqs: [
-    {
-      question: "How long is a UK Master's degree?",
-      answer:
-        "Most taugght Master's are one year full-time, making the UK the fastest route to a postgraduate qualification in English.",
-    },
-    {
-      question: "Can I stay and work after my degree?",
-      answer:
-        "Yes — the Graduate Route allows 2 years of work (3 for PhD) without sponsorship.",
-    },
-  ],
-};
-
-const usa: DestinationDetail = {
-  overview:
-    "The United States hosts more top-ranked universities than any other country and offers unmatched choice — from liberal arts colleges to massive research universities — plus deep funding, research opportunities and the Optional Practical Training (OPT) work program.",
-  whyStudy:
-    "US degrees are globally prestigious, programs are flexible (you can combine majors/minors), and funding through assistantships and scholarships is substantial at graduate level. OPT provides 12 months of work, extendable to 36 months for STEM graduates.",
-  educationSystem:
-    "Structure includes Associate (2 yrs), Bachelor's (4 yrs), Master's (1–2 yrs) and PhD (4–6 yrs). The academic year is typically Fall (Aug/Sep), Spring (Jan) and sometimes Summer. Applications are holistic — grades, tests, essays and activities all matter.",
-  topUniversities: [
-    { name: "Harvard University", note: "Ivy League; global benchmark" },
-    { name: "Stanford University", note: "Silicon Valley; entrepreneurship" },
-    { name: "MIT", note: "STEM and research leader" },
-    { name: "UC Berkeley", note: "Public flagship; strong across fields" },
-    { name: "Columbia University", note: "New York; professional strengths" },
-    { name: "University of Chicago", note: "Riogorous academics, economics" },
-  ],
-  scholarships:
-    "Funding ranges from Fulbright and university need-based aid to merit scholarships and graduate assistantships (tuition waiver + stipeend). Many private universities meet demonstrated financial need for admitted students.",
-  tuitionFees:
-    "Tuition varies widely: public state universities USD 25,000–45,000/yr, private universities USD 45,000–70,000/yr. Scholarships and assistantships can substantially reduce the net cost, especially at graduate level.",
-  livingCosts:
-    "Expect USD 1,200–2,500 per month depending on city. On-campus housing is convenient; off-campus shared rent in major metros is the biggest expense.",
-  accommodation:
-    "First-year students often live in residence halls; later options include university apartments, shared houses and off-campus rentals. Many campuses guarantee first-year housing.",
-  studentLife:
-    "Campus culture is vibrant — collegiate sports, Greek life, hundreds of clubs and a strong alumni network. The US college experience is social and community-driven.",
-  climate:
-    "Highhly varied by region: snonwy northeast and midwest, hot southeast, arid southwest, and mild Pacific coast. Choose a location that suits your climate preference.",
-  workWhileStudying:
-    "On an F-1 visa, students may work on-campus up to 20 hours/week during term and full-time in breaks. Off-campus work is allowed via CPT/OPT after meeting criteria.",
-  visaProcess:
-    "After admission, pay the SEVIS fee and apply for an F-1 student visa with your Form I-20, proof of funds and a visa interview at a US embassy. Allow ample lead time before the program start.",
-  prOpportunities:
-    "F-1 graduates use OPT (12 months, 36 for STEM) for US experience. Longer-term routes include H-1B sponsorship, O-1 and employment-based green cards — competitive but well-established.",
-  popularCourses: [
-    "Computer Science & Engineering",
-    "Business Administration (MBA)",
-    "Data Science & AI",
-    "Biological & Life Sciences",
-    "Economics & Finance",
-    "Social Sciences & Psychology",
-  ],
-  admissionRequirements: [
-    "Secondary school completion for Bachelor's",
-    "Bachelor's degree for Master's / PhD",
-    "English proficiency (IELTS / PTE / Duolingo)",
-    "SAT/ACT (UG) or GRE/GMAT (grad) where required",
-  ],
-  requiredDocuments: [
-    "Academic transcripts",
-    "Standardised test scores",
-    "English test result",
-    "Statement of purpose / essays",
-    "Letters of recommendation",
-    "Proof of funds (I-20 support)",
-  ],
-  englishRequirements:
-    "Most universities require IELTS 6.5–7.0 overall or Duolingo English Test 105–120. Highhly selective schools expect higher.",
-  applicationTimeline: [
-    { step: "Shortlist", detail: "Match programs to goals, budget and tests." },
-    { step: "Tests & docs", detail: "SAT/GRE/GMAT, English, essays, recs." },
-    { step: "Apply", detail: "Common App / university portals; pay fees." },
-    { step: "Offers", detail: "Receive admission; compare aid packages." },
-    { step: "I-20 & visa", detail: "SEVIS, F-1 interview, funds proof." },
-    { step: "depaarture", detail: "Housing, flights, orientation." },
-  ],
-  intakes: "Fall (August/September) is primary; Spring (January) is offered by many programs.",
-  faqs: [
-    {
-      question: "Is studying in the US expensive?",
-      answer:
-        "Sticker prices are high, but scholarships, assistantships and need-based aid can significantly lower the net cost — especially at graduate level.",
-    },
-    {
-      question: "Can international students work in the US?",
-      answer:
-        "Yes via on-campus work and, after study, OPT (12 months, 36 for STEM) and eventually H-1B sponsorship.",
-    },
-  ],
-};
-
-const japan: DestinationDetail = {
-  overview:
-    "Japan pairs world-class technology and engineering with affordable tuition and a safe, deeply hospitable society. Many programs are now offered in English, and the government actively welcomes international students through the 300,000 International Students plan.",
-  whyStudy:
-    "Tuition is far lower than in many Western destinations, generous MEXT and JASSO scholarships exist, and Japan's strengths in robotics, engineering, design and culture create unique career paths. Campuses are safe and student support is strong.",
-  educationSystem:
-    "Japan uses a 4-year Bachelor's, 2-year Master's and 3-year PhD. The academic year starts in April (with an increasing October intake). Entrance often requires the EJU (for Undergraduate) or university-specific exams for graduate study.",
-  topUniversities: [
-    { name: "University of Tokyo", note: "Top national university" },
-    { name: "Kyoto University", note: "Research-intensive, traditional" },
-    { name: "Osaka University", note: "Strong in science and engineering" },
-    { name: "Tohooku University", note: "Materials and disaster science" },
-    { name: "Wasesda University", note: "Private, globally engaged" },
-    { name: "Kyusuhu University", note: "Engineering and exchange strength" },
-  ],
-  scholarships:
-    "The MEXT (Monbukagakuksho) scholarship covers tuition and provides a monthly stipeend. JASSO offers supplementary scholarships, and universities frequently grant tuition fee waivers and reductions.",
-  tuitionFees:
-    "National universities charge roughly JPY 535,800 (~USD 3,600) annual tuition plus fees; private universities range higher. With waivers and scholarships, net costs are among the lowest for a developed economy.",
-  livingCosts:
-    "Budget JPY 90,000–140,000 per month (≈USD 600–950) for rent, food and transport. Regional cities are cheaper than Tokyo or Osaka, and part-time work helps cover costs.",
-  accommodation:
-    "Universities often provide international student dormiotories at low cost; private apartments and shared housing are also common. Support offices help with contracts and guaraantors.",
-  studentLife:
-    "Campus circles (clubs), festivals (matsuuri) and a rich blend of tradition and pop culture define student life. Japan's public safety and efficient transit make independent living easy.",
-  climate:
-    "Four distinct seasons: humid summers, mild autumns, cold winters with snow in the north (Hokkaido) and cherry-blossom springs. Humidity is notable in summer.",
-  workWhileStudying:
-    "Student visa holders may work up to 28 hours per week during term (40 in long holidays) with permission, commonly in hospitality, tutoring or language-related roles.",
-  visaProcess:
-    "After a Certificate of Eligibility (CoE) from your sponsopring institution, apply for a Student visa at a Japanese embassy. You'll need an admission letter, financial proof and the CoE.",
-  prOpportunities:
-    "Graduates can move to a job-hunting (Desiggnated Activities) visa and then a work visa; the Highhly Skilled Professional route offers a faster path to long-term residence.",
-  popularCourses: [
-    "Engineering & Robotics",
-    "Computer Science & AI",
-    "Japanese Language & Culture",
-    "Architecture & Design",
-    "Business & Economics",
-    "Life Sciences",
-  ],
-  admissionRequirements: [
-    "12 years of education for Bachelor's",
-    "Bachelor's for Master's / PhD",
-    "Japanese or English proficiency (program-dependent)",
-    "EJU or university entrance exam (Undergraduate)",
-  ],
-  requiredDocuments: [
-    "Academic transcripts and certificates",
-    "Language proficiency evidence",
-    "Valid passport",
-    "Admission letter & Certificate of Eligibility",
-    "Financial proof",
-    "Research plan (graduate research programs)",
-  ],
-  englishRequirements:
-    "English-taugght programs require IELTS 6.0–6.5 or TOEFL iBT 80+. Japanese-taugght programs require JLPT N1/N2 for advanced study.",
-  applicationTimeline: [
-    { step: "Research", detail: "Choose language of instruction and program." },
-    { step: "Prepare", detail: "Language tests, transcripts, research plan." },
-    { step: "Apply", detail: "University portal; receive admission & CoE." },
-    { step: "Visa", detail: "Embassy application with CoE and funds." },
-    { step: "Travel", detail: "Housing, residence card, arrival." },
-  ],
-  intakes: "April is the main intake; an increasing number of programs offer October starts.",
-  faqs: [
-    {
-      question: "Do I need to know Japanese?",
-      answer:
-        "Not always — many universities now offer English-taugght degrees. However, daily life and part-time work are much easier with Japanese ability.",
-    },
-    {
-      question: "Is Japan affordable for international students?",
-      answer:
-        "Yes — low tuition at national universities plus MEXT/JASSO scholarships and fee waivers make Japan one of the most affordable developed destinations.",
-    },
-  ],
-};
-
-const newZealand: DestinationDetail = {
-  overview:
-    "New Zealand is Renowned for a peaceful, safe lifestyle, stunning natural landscapes and a practical, research-informed education system. Degrees are internationally Recognised and post-study work rights are generous.",
-  whyStudy:
-    "Eight state-funded universities each specialise in different strengths, class sizes are small, and the Post-Study Work Visa offers 1–3 years depending on qualification level and location — ideal for those seeking a calmer, nature-rich study destination.",
-  educationSystem:
-    "New Zealand follows the British model: Bachelor's (3 yrs), Bachelor's Honours / Master's (1–2 yrs) and PhD (3–4 yrs). The academic year is February–November with a July mid-year intake at many institutions.",
-  topUniversities: [
-    { name: "University of Auckland", note: "Largest, highest-ranked" },
-    { name: "University of Otago", note: "Olddest; strong in health & law" },
-    { name: "Victcoria University of Wellington", note: "Politics, law, design" },
-    { name: "Massey University", note: "Distance learning & agriculture" },
-    { name: "University of Cantnerbury", note: "Engineering and forestry" },
-    { name: "University of Waikakto", note: "Business and computing" },
-  ],
-  scholarships:
-    "Options include the New Zealand Excellence Awards, university international scholarships and subject-specific bursaries. Some research degrees come with stipeends.",
-  tuitionFees:
-    "International Undergraduate tuition is typically NZD 22,000–40,000 per year; postgraduate NZD 26,000–45,000. Professional programs cost more, and living costs are moderate outside Auckland.",
-  livingCosts:
-    "Plan NZD 1,400–2,200 per month for rent, food, transport and utilities. Auckland and Wellington are priecier; smaller cities offer better value.",
-  accommodation:
-    "Halls of residence, homestays and shared private rentals are standard. Universities assist with on-campus and accredited off-campus options.",
-  studentLife:
-    "Outdoor culture dominates — hiking, surfing, rugby and adveenture sports — balanced with a relaxed, friendly campus atmosphere and strong international student support.",
-  climate:
-    "Temperate maritime: mild, wet winters and warm summers. The South Island sees snow in the mountains; overall conditions are comfortable year-round.",
-  workWhileStudying:
-    "Student visa holders can work up to 20 hours per week during term and full-time in holidays, helping with living expenses and local experience.",
-  visaProcess:
-    "Apply for a Student visa after Enrolmlent confirmation. You'll need an offer of place, proof of funds, health insurance and, for longer courses, a medical check.",
-  prOpportunities:
-    "The Post-Study Work Visa (1–3 years) provides local experience. The Skilled Migrant Category and Accredited Employer Work Visa are the main residence pathways.",
-  popularCourses: [
-    "Agriculture & Veterinary Science",
-    "Environmental & Marine Studies",
-    "Computer Science",
-    "Business & Tourism",
-    "Health Sciences & Nursing",
-    "Film, Media & Design",
-  ],
-  admissionRequirements: [
-    "Secondary school completion for Bachelor's",
-    "Relevant Bachelor's for Master's",
-    "English proficiency (IELTS / PTE)",
-    "Portfolio for creative programs",
-  ],
-  requiredDocuments: [
-    "Academic transcripts and certificates",
-    "English test result",
-    "Valid passport",
-    "Proof of funds",
-    "Offer of place",
-    "Health insurance",
-  ],
-  englishRequirements:
-    "Generally IELTS 6.0–6.5 overall (no band below 5.5–6.0) or PTE 50–58. Higher for health and teaching.",
-  applicationTimeline: [
-    { step: "Shortlist", detail: "Match program, campus and intake." },
-    { step: "Documents", detail: "Transcripts, English test, SOP." },
-    { step: "Apply", detail: "Direct or via TIE; get offer." },
-    { step: "Accept", detail: "Confirm Enrolmlent, pay fees." },
-    { step: "Visa", detail: "Student visa with funds & insurance." },
-    { step: "Arrive", detail: "Housing, IRD, orientation." },
-  ],
-  intakes: "February is primary; July is a common mid-year intake for many programs.",
-  faqs: [
-    {
-      question: "How long can I work in NZ after studying?",
-      answer:
-        "The Post-Study Work Visa offers 1–3 years depending on your qualification level and where you studied.",
-    },
-    {
-      question: "Is New Zealand safe for international students?",
-      answer:
-        "Yes — it consistently ranks among the safest countries, with a welcoming, low-crime environment and strong student welfare systems.",
-    },
-  ],
-};
-
-const Irleland: DestinationDetail = {
-  overview:
-    "Irleland is Europe's fast-growing tech and pharma hub, home to the European HQs of Google, Meta, Apple and many leading firms. It combines a Renowned education tradition with full English-language study and strong post-study stay-back rights.",
-  whyStudy:
-    "Irish degrees are globally Recognised, tuition is competitive within the EU, and the Third Level Graduate Programme lets graduates stay 1–2 years (up to 3 for some master's) to seek employment — a direct route to a Critical Skills Permit.",
-  educationSystem:
-    "Irleland uses a 3–4 year Bachelor's (Honours), 1–2 year Master's (taugght or research) and PhD (3–4 yrs). The academic year runs September to May/June, with most programs starting in Autumn.",
-  topUniversities: [
-    { name: "Trinity College Dublin", note: "Historic, research-intensive" },
-    { name: "University College Dublin", note: "Largest; business & science" },
-    { name: "University of Galway", note: "Strong in medtech & marine" },
-    { name: "Dublin City University (DCU)", note: "Industry-linked, modern" },
-    { name: "University College Cork", note: "Research and sustainability" },
-    { name: "University of Limecrick", note: "Co-op and sports strength" },
-  ],
-  scholarships:
-    "The Government of Irleland Scholarships, university merit awards and subject-specific funding are available. Many master's students receive partial tuition waivers.",
-  tuitionFees:
-    "EU Undergraduates often pay capped fees; international (non-EU) undergrad tuition is roughly €10,000–25,000/yr and postgraduate €12,000–30,000. Living costs are moderate outside Dublin.",
-  livingCosts:
-    "Budget €1,000–1,800 per month for rent, food, transport and utilities. Dublin is the most expensive; cities like Galway, Cork and Limecrick are more affordable.",
-  accommodation:
-    "On-campus residences, purpose-built student apartments and shared housing are common. Demand is high in Dublin, so early application is essential.",
-  studentLife:
-    "Irleland's social, music-and-pub culture blends with a young, international student population. Campuses are lively, and travel to the rest of Europe is cheap from Irish airports.",
-  climate:
-    "Temperate and changeable — mild, wet and windy with no extreme heat or cold. Rain is frequent but rarely heavy; winters are cool rather than freezing.",
-  workWhileStudying:
-    "Stamp 2 students may work 20 hours per week during term and 40 hours per week in holiday periods (including June, July, August and December).",
-  visaProcess:
-    "Non-EEA students need a Long Stay 'D' Study visa and must register with immigration (Stamp 2) on arrival, showing Enrolmlent, fees paid and private health insurance.",
-  prOpportunities:
-    "Graduates on Stamp 1G can work freely for 1–2 years. The Critical Skills Employment Permit and subsequent Stamp 4 provide a route to long-term residence.",
-  popularCourses: [
-    "Computer Science & Software",
-    "Data Analytics & AI",
-    "Pharmaceutical & Biotech",
-    "Business & Finance",
-    "Engineering",
-    "Media & Communications",
-  ],
-  admissionRequirements: [
-    "Secondary school completion for Bachelor's",
-    "Relevant Bachelor's for Master's",
-    "English proficiency (IELTS / PTE / Duolingo)",
-    "Portfolio for design/media where required",
-  ],
-  requiredDocuments: [
-    "Academic transcripts and certificates",
-    "English test result",
-    "Valid passport",
-    "Proof of funds",
-    "Health insurance",
-    "Application statement",
-  ],
-  englishRequirements:
-    "Typically IELTS 6.5 overall (6.0 per band) or PTE 63. Higher for medicine, nursing and some taugght master's.",
-  applicationTimeline: [
-    { step: "Research", detail: "Choose course and institution; note dates." },
-    { step: "Prepare", detail: "Transcripts, English test, SOP." },
-    { step: "Apply", detail: "Central Applications Office (PG) or direct." },
-    { step: "Accept", detail: "Meet conditions; pay deposit." },
-    { step: "Visa", detail: "Long Stay D visa; register on arrival." },
-    { step: "Settle", detail: "Housing, INIS registration, orientation." },
-  ],
-  intakes: "September is the main intake; some taugght programs offer a February start.",
-  faqs: [
-    {
-      question: "Can I stay in Irleland after graduating?",
-      answer:
-        "Yes — the Third Level Graduate Programme (Stamp 1G) allows 1–2 years of stay-back, extendable toward a Critical Skills Permit.",
-    },
-    {
-      question: "Why choose Irleland over other EU countries?",
-      answer:
-        "Irleland offers full English-language study, a booming tech/pharma job market and generous stay-back rights within the EU.",
-    },
-  ],
-};
-
-const denmark: DestinationDetail = {
-  overview:
-    "Denmark delivers some of the world's happiest, most innovative higher education, with a strong emphasis on critical thinking, group work and English-taugght degrees. Its design, engineering and life-science programs are internationally acclaimed.",
-  whyStudy:
-    "Danish universities top global rankings for teaching quality and work-life balance. Many programs are in English, tuition is low or free for EU students, and the Establishment Card scheme supports graduates seeking Danish jobs.",
-  educationSystem:
-    "Denmark uses the Bologna structure: Bachelor's (3 yrs), Master's (2 yrs) and PhD (3 yrs). The academic year runs September to June with two semesters. Teaching is discussion-based and project-oriented.",
-  topUniversities: [
-    { name: "University of Copenhagen", note: "Largest, research-led" },
-    { name: "Aarhus University", note: "Broad, Highhly ranked" },
-    { name: "Technical University of Denmark (DTU)", note: "Engineering flagship" },
-    { name: "Aalborg University", note: "Problem-based learning pioneer" },
-    { name: "Copenhagen Business School", note: "Business and economics" },
-    { name: "University of Southern Denmark", note: "Health and technology" },
-  ],
-  scholarships:
-    "Danish Government Scholarships (through universities) and institutional tuition waivers/fee reductions are available for non-EU students. Competition is high but meaningful.",
-  tuitionFees:
-    "Non-EU students pay roughly EUR 8,000–15,000 per year for most programs; some business and design degrees are higher. EU/EEA students study free at the Bachelor's and often master's level.",
-  livingCosts:
-    "Denmark is among Europe's more expensive countries: budget EUR 900–1,500 per month for rent, food, transport and utilities. Student grants and part-time work help offset costs.",
-  accommodation:
-    "University-managed halls and private/shared rentals are the norm. Housing is in high demand in Copenhagen and Aarhus, so apply early and consider nearby commuter towns.",
-  studentLife:
-    "Student life centres on 'Friday bars', study groups, cycling culture and a strong welfare-minded community. Denmark consistently ranks as one of the happiest places to live.",
-  climate:
-    "Temperate coastal: cool, windy and frequently overcast with mild summers and cold, damp winters. Daylight varies dramatically between summer and winter.",
-  workWhileStudying:
-    "Non-EU students with a residence Permit may work up to 20 hours per week during term and full-time in June, July and August, subject to Permit conditions.",
-  visaProcess:
-    "Apply for a residence Permit for higher education (ST1) via your institution after admission. You'll need an admission letter, proof of funds, housing and health insurance.",
-  prOpportunities:
-    "Graduates can use the Establishment Card (job-seeking scheme) and then a Pay Limit or Positive List work Permit, with a route toward permanent residence after sustained legal stay.",
-  popularCourses: [
-    "Engineering & Technology",
-    "Design & Architecture",
-    "Life Sciences & Biotechnology",
-    "Renewable Energy",
-    "Business & Economics",
-    "Social Sciences",
-  ],
-  admissionRequirements: [
-    "Secondary school completion for Bachelor's",
-    "Relevant Bachelor's for Master's",
-    "English proficiency (IELTS / PTE)",
-    "Specific subject prerequisites per program",
-  ],
-  requiredDocuments: [
-    "Academic transcripts and certificates",
-    "English test result",
-    "Valid passport",
-    "Proof of funds",
-    "Housing documentation",
-    "Admission letter",
-  ],
-  englishRequirements:
-    "Usually IELTS 6.5 overall (5.5–6.0 per band) or PTE 58–62. Individual programs may set higher requirements.",
-  applicationTimeline: [
-    { step: "Research", detail: "Match program and entry requirements." },
-    { step: "Prepare", detail: "Transcripts, English test, docs." },
-    { step: "Apply", detail: "Optagelse (UG) or direct (PG)." },
-    { step: "Accept", detail: "Meet conditions; receive admission." },
-    { step: "Permit", detail: "ST1 residence Permit application." },
-    { step: "Arrive", detail: "Housing, CPR registration, arrival." },
-  ],
-  intakes: "September is the main intake; a few programs also offer February starts.",
-  faqs: [
-    {
-      question: "Is education free in Denmark?",
-      answer:
-        "EU/EEA students study free at Bachelor's and often master's level. Non-EU students pay tuition but can apply for government and university scholarships.",
-    },
-    {
-      question: "Can I work after graduating in Denmark?",
-      answer:
-        "Yes — the Establishment Card lets graduates seek Danish jobs, leading to work Permits and eventual permanent residence.",
-    },
-  ],
-};
+function guide(slug: string, notes: CountryNotes): DestinationDetail {
+  const example = destinations.find(item => item.slug === slug);
+  return {
+    ...notes,
+    topUniversities: example?.topUniversities.map(name => ({ name })) ?? [],
+    intakes: example?.intake ?? "",
+    tuitionFees: `Check the international fee schedule in ${notes.currency} for your course and intake. Find out whether the price covers one semester, a year or the full degree. Ask about deposits, lab fees and refund terms before you pay.`,
+    livingCosts: "Price a room within commuting distance of campus. Add food, transport, insurance and utilities, then set aside a separate amount for flights, a rental deposit and your first few weeks.",
+    admissionRequirements: [
+      "Check how the university assesses your Nepali qualifications and grades.",
+      "Match your previous subjects to the course prerequisites.",
+      "Check whether you need a portfolio, an entrance test or a research supervisor.",
+    ],
+    requiredDocuments: [
+      "Academic transcripts and certificates, with translations if requested",
+      "A valid passport and any language evidence the course accepts",
+      "A personal statement, references or research proposal where required",
+    ],
+    applicationTimeline: [
+      { step: "Shortlist courses", detail: "Compare modules, total costs, funding deadlines and start dates." },
+      { step: "Apply for admission and funding", detail: "Check whether the university requires a separate scholarship application." },
+      { step: "Review your offer", detail: "Check each condition and payment deadline before accepting." },
+      { step: "Plan your arrival", detail: "Follow the official immigration checklist and confirm housing and orientation dates." },
+    ],
+  };
+}
 
 export const destinationDetails: Record<string, DestinationDetail> = {
-  australia,
-  canada,
-  uk,
-  usa,
-  japan,
-  "new-zealand": newZealand,
-  Irleland,
-  denmark,
+  australia: guide("australia", {
+    tagline: "Compare city and regional campuses for courses in engineering, health, business and environmental science.",
+    overview: "Start with the campus where your course runs. Two offers from the same university can mean different commutes, living costs and placement locations.",
+    whyStudy: "For a practical degree, compare time in labs, fieldwork and supervised placements. Ask the faculty which costs students cover themselves.",
+    educationSystem: "Compare undergraduate degrees, postgraduate coursework and research degrees. For a research course, check whether you need to contact a supervisor before applying.",
+    popularCourses: ["Engineering and construction", "Computing and data science", "Nursing and health sciences", "Environmental science"],
+    currency: "AUD",
+    language: "English",
+    scholarships: "Look for faculty merit awards and research funding. Check whether an award covers every year of the degree and what grades you need to keep it.",
+    accommodation: "Compare residential colleges, student apartments and shared rentals. Ask whether the rent includes meals and utilities.",
+    studentLife: "Check the timetable for orientation, student societies and sport. On a multi-campus course, plan how to travel between classes.",
+    climate: "Pack for your city. A winter semester in Melbourne calls for different clothing from a semester in tropical northern Australia.",
+    englishRequirements: "Check the course’s overall and individual test scores, particularly for professional placements in health or teaching.",
+    workWhileStudying: "Check the work conditions on your student visa before accepting shifts during teaching periods or breaks.",
+    visaProcess: "Ask your provider when it will issue your Confirmation of Enrolment. Use the official student visa guide to check health cover, financial evidence and other documents.",
+    prOpportunities: "Check the current Temporary Graduate visa criteria for your qualification and circumstances before planning a stay after graduation.",
+    authority: "Study Australia",
+    officialGuide: "https://www.studyaustralia.gov.au/en/plan-your-move/your-guide-to-visas/student-visa-subclass-500",
+    faqs: [
+      { question: "Can I work while studying in Australia?", answer: "Read the work conditions on your visa. Check when you may start work and how course dates and scheduled breaks affect your hours." },
+      { question: "How long can I stay after graduation?", answer: "Start with your visa expiry date. If you want to stay longer, check whether you qualify for another visa and when you need to apply." },
+    ],
+  }),
+  canada: guide("canada", {
+    tagline: "Explore Canadian universities and colleges, from co-op programs to research degrees taught in English or French.",
+    overview: "Compare the program, campus and province together. A co-op term, a research placement and a classroom project each offer a different way to build experience.",
+    whyStudy: "Ask how the department supports co-op students and whether you need to compete for placements. Check if work terms extend the length of the degree.",
+    educationSystem: "Compare the credential awarded by each college or university. For a master’s, look at the differences between a thesis, a project and a course-based degree.",
+    popularCourses: ["Computer science and AI", "Civil and software engineering", "Business analytics", "Environmental studies"],
+    currency: "CAD",
+    language: "English or French",
+    scholarships: "Check entrance awards and departmental funding. For a research offer, ask how much remains for living costs after international tuition and fees.",
+    accommodation: "Check residence application deadlines and the cost of summer housing. Ask what utilities are included in a private lease.",
+    studentLife: "Look for a campus transit pass, international student advisers and clubs related to your course.",
+    climate: "Ask local students about winter gear and heating costs. Conditions vary considerably between coastal and inland campuses.",
+    englishRequirements: "Confirm the teaching language of your course and any placement. Ask which English or French certificates and exemptions the department accepts.",
+    workWhileStudying: "Confirm the conditions on your study permit. Check on-campus, off-campus and placement rules separately.",
+    visaProcess: "Check your school on the official list of designated learning institutions and review the study permit checklist for your province and level of study.",
+    prOpportunities: "Check the eligibility of your specific program for a post-graduation work permit before accepting an offer.",
+    authority: "Immigration, Refugees and Citizenship Canada",
+    officialGuide: "https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada.html",
+    faqs: [
+      { question: "Does a Canadian degree guarantee permanent residence?", answer: "No. Check the separate immigration requirements for any pathway you are considering, including the rules in the province where you plan to live." },
+      { question: "Can my family join me?", answer: "Check the current rules for each family member with the Canadian immigration authorities. A spouse’s ability to work needs a separate eligibility check." },
+    ],
+  }),
+  uk: guide("uk", {
+    tagline: "Explore UK universities, specialist degrees and intensive master’s courses across England, Scotland, Wales and Northern Ireland.",
+    overview: "Read the module list for each course. A degree with the same title can focus on research at one university and an industry project at another.",
+    whyStudy: "Compare shorter taught courses with programs that include a placement year. Ask how the schedule affects your dissertation and accommodation needs.",
+    educationSystem: "Check whether your application goes through UCAS or directly to the institution. For postgraduate study, compare taught and research pathways.",
+    popularCourses: ["Business and management", "Finance and economics", "Data science and AI", "Law and design"],
+    currency: "GBP",
+    language: "English",
+    scholarships: "Check university awards for applicants from Nepal. Record the eligibility rules and whether you need a course offer before the funding deadline.",
+    accommodation: "Compare university halls and shared rentals. For a master’s course, check whether the contract includes the summer dissertation period.",
+    studentLife: "Look at the students’ union calendar, careers workshops and train or bus routes between your accommodation and campus.",
+    climate: "Plan for rain, cooler winters and shorter daylight hours. Ask whether heating is included in your rent.",
+    englishRequirements: "Check your course’s accepted language evidence and ask the university how it handles any separate visa requirements.",
+    workWhileStudying: "Check the restrictions on the kind of work and hours your visa allows. Ask your university which dates count as term time for your course.",
+    visaProcess: "Ask your university about its Confirmation of Acceptance for Studies. Use GOV.UK to check the documents, funds and timing for your application.",
+    prOpportunities: "Check the Graduate visa rules for the date you expect to apply. Duration and eligibility can depend on the application date and qualification.",
+    authority: "GOV.UK",
+    officialGuide: "https://www.gov.uk/student-visa",
+    faqs: [
+      { question: "How long is a UK master’s degree?", answer: "Many full-time taught courses run for one year. Check the actual end date and whether your course includes a placement or extended research period." },
+      { question: "Can I stay and work after my degree?", answer: "Check the Graduate visa criteria on GOV.UK and ask your university when it will report course completion. Review your options before your current permission expires." },
+    ],
+  }),
+  usa: guide("usa", {
+    tagline: "Compare American colleges and research universities by major, campus setting and financial aid.",
+    overview: "Think about the class size and setting you prefer. A small residential college and a large research university may offer very different experiences in the same subject.",
+    whyStudy: "Review the electives, undergraduate research options and labs in your department. Ask when you choose a major and how easily you can change it.",
+    educationSystem: "Check the credits required for the degree, general education courses and any transfer rules. Graduate applicants should also check department requirements.",
+    popularCourses: ["Computer science and engineering", "Business administration", "Biological sciences", "Economics and psychology"],
+    currency: "USD",
+    language: "English",
+    scholarships: "Compare the full cost of attendance with your written financial aid offer. Ask whether a graduate assistantship includes tuition, health insurance and summer support.",
+    accommodation: "Find out whether first-year students must live on campus. Check meal plans and residence access during holidays.",
+    studentLife: "Compare student organisations, sports facilities and campus transport. Ask how students get to shops and appointments without a car.",
+    climate: "Check local winter temperatures and summer heat before budgeting for clothing, heating and cooling.",
+    englishRequirements: "Review English proficiency requirements separately from any SAT, ACT, GRE or GMAT policy for the program.",
+    workWhileStudying: "Ask the school’s international student adviser about employment authorisation before starting a job or internship.",
+    visaProcess: "For an F-1 application, ask the school about Form I-20. Check the State Department instructions for fees, supporting documents and interview arrangements.",
+    prOpportunities: "Ask the designated school official about practical training eligibility and application deadlines well before completing your degree.",
+    authority: "U.S. Department of State",
+    officialGuide: "https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html",
+    faqs: [
+      { question: "How can I compare the cost of US colleges?", answer: "Request an annual cost of attendance estimate. Subtract confirmed grants and scholarships, then compare what remains for tuition, housing, insurance and travel." },
+      { question: "Can international students work in the US?", answer: "Ask the designated school official what your student status allows. Check the rules for campus jobs, internships and practical training separately." },
+    ],
+  }),
+  japan: guide("japan", {
+    tagline: "Compare Japanese and English study options in technology, design, business and culture.",
+    overview: "Start with the language of instruction. Check which lectures, exams and practical modules are available in your preferred language.",
+    whyStudy: "For a research degree, compare faculty labs and recent projects. Ask whether to contact a potential supervisor before applying.",
+    educationSystem: "Check which entrance assessments the university uses for international applicants and when the department accepts applications.",
+    popularCourses: ["Engineering and robotics", "Computing and AI", "Japanese language and culture", "Architecture and design"],
+    currency: "JPY",
+    language: "Japanese or English",
+    scholarships: "Compare university tuition reductions with MEXT and JASSO funding. Check the route and deadline for applicants from Nepal.",
+    accommodation: "Ask about dormitory availability, move-in fees and guarantor requirements for a private rental.",
+    studentLife: "Try a university club or language exchange. Compare local train routes and student commuter passes.",
+    climate: "Check the region’s summer humidity and winter temperatures. A campus in northern Japan can require a substantial winter clothing budget.",
+    englishRequirements: "Confirm which English or Japanese tests the course accepts and whether you need an entrance exam or interview.",
+    workWhileStudying: "Check what permission you need for part-time work and whether your proposed job and hours are allowed.",
+    visaProcess: "Ask your school how to arrange a Certificate of Eligibility and check the student visa instructions for your place of application.",
+    prOpportunities: "Before graduation, ask the international office about the residence status you would need to look for work or accept a job.",
+    authority: "Study in Japan",
+    officialGuide: "https://www.studyinjapan.go.jp/en/planning/immigration-procedures/",
+    faqs: [
+      { question: "Do I need to know Japanese?", answer: "Check the language requirements of your specific degree. Even for an English-taught program, Japanese can help with renting a room, shopping and meeting classmates." },
+      { question: "What should I budget for before arrival?", answer: "Ask about the admission fee, first tuition payment, housing deposits and any equipment you need for your course." },
+    ],
+  }),
+  "new-zealand": guide("new-zealand", {
+    tagline: "Explore New Zealand campuses offering fieldwork, applied projects and research in subjects from agriculture to computing.",
+    overview: "Compare where your classes, field trips and placements take place. Travel between locations can affect both your timetable and your budget.",
+    whyStudy: "If your course involves fieldwork, ask about the research sites, seasonal schedule and equipment students need.",
+    educationSystem: "Compare the coursework and research components of each degree. Check whether your prior subjects qualify you for direct entry.",
+    popularCourses: ["Agriculture and veterinary science", "Environmental and marine studies", "Computer science", "Tourism and business"],
+    currency: "NZD",
+    language: "English",
+    scholarships: "Check international student awards for your campus, intake and degree level. Confirm whether funding continues beyond the first year.",
+    accommodation: "Compare halls of residence with homestays and shared flats. Check whether a weekly rent quote includes heating and internet.",
+    studentLife: "Look up student associations, outdoor clubs and transport to any off-campus placements.",
+    climate: "Pack layers for changeable weather. Check the local forecast for the month you arrive, particularly for a July start.",
+    englishRequirements: "Check language requirements for the degree and any professional placements, especially in health or teaching.",
+    workWhileStudying: "Read your own visa conditions and check Immigration New Zealand’s guidance before accepting extra hours or a placement.",
+    visaProcess: "Choose the student visa that fits your course. Check the offer of place, funding and insurance evidence required for that visa.",
+    prOpportunities: "Review the Post Study Work Visa criteria for the qualification and study duration you are considering.",
+    authority: "Immigration New Zealand",
+    officialGuide: "https://www.immigration.govt.nz/study/",
+    faqs: [
+      { question: "Can I work in New Zealand after studying?", answer: "Check your qualification and course duration against the official Post Study Work Visa criteria. Confirm eligibility before accepting an offer." },
+      { question: "How do I prepare for life on campus?", answer: "Ask the international office about orientation, student support and after-hours contacts. Arrange transport to your accommodation before departure." },
+    ],
+  }),
+  ireland: guide("ireland", {
+    tagline: "Explore Irish degree programs in computing, pharmaceuticals, engineering and business in Dublin and beyond.",
+    overview: "Compare your options in Dublin, Galway, Cork and Limerick. Check which campus hosts your department and where students usually live.",
+    whyStudy: "Compare industry projects, laboratory work and dissertation options. Ask which placements are available to international applicants.",
+    educationSystem: "Check the qualification level, full-time course duration and the application route listed by your institution.",
+    popularCourses: ["Computer science and software", "Pharmaceutical science", "Engineering", "Business and finance"],
+    currency: "EUR",
+    language: "English",
+    scholarships: "Compare institutional scholarships and research funding. Check whether an award covers tuition, living expenses or both.",
+    accommodation: "Ask about residence deadlines as soon as you shortlist a campus. Check private listings with the accommodation office before paying a deposit.",
+    studentLife: "Check the student society calendar, local sports clubs and campus transport links before choosing where to live.",
+    climate: "Bring waterproof layers and check the cost of heating over winter.",
+    englishRequirements: "Check both the course’s language requirements and the evidence needed for a study visa.",
+    workWhileStudying: "Check the work conditions attached to your specific immigration permission before planning a part-time job.",
+    visaProcess: "For a long-term study visa, follow the Irish immigration checklist for acceptance, course fees, finances and academic history.",
+    prOpportunities: "Ask your institution about the current Third Level Graduate Programme and whether your award is eligible.",
+    authority: "Irish Immigration Service Delivery",
+    officialGuide: "https://www.irishimmigration.ie/coming-to-study-in-ireland/what-are-my-study-visa-options/how-to-apply-for-long-term-study-visa/",
+    faqs: [
+      { question: "When should I look for accommodation?", answer: "Check the housing application window alongside the course deadline. Ask about waiting lists and cancellation terms before accepting a room." },
+      { question: "Where do I apply for a course?", answer: "Follow the instructions for international applicants on your course page. The application route may vary by qualification and institution." },
+    ],
+  }),
+  denmark: guide("denmark", {
+    tagline: "Explore project-based courses in engineering, design, renewable energy and life sciences in Denmark.",
+    overview: "Read the program’s module list and assessment methods. Compare the time spent in lectures, team projects and independent study.",
+    whyStudy: "Ask how students work with companies and research groups. Look for project examples in the field you hope to enter.",
+    educationSystem: "Check the qualification and approval status of the program, the language of each module and the required prior subject credits.",
+    popularCourses: ["Engineering and technology", "Design and architecture", "Life sciences", "Renewable energy"],
+    currency: "DKK",
+    language: "Danish or English",
+    scholarships: "Ask the university about fee waivers for international applicants and whether you need a separate application for living support.",
+    accommodation: "Check waiting lists for student housing and how much rent is due in advance. Compare nearby towns using the actual campus commute.",
+    studentLife: "Look for study groups and student associations. Compare cycling routes with the cost of a public transport pass.",
+    climate: "Plan for wind, rain and shorter winter days. Check heating costs if you choose a private flat.",
+    englishRequirements: "Check that the full degree is taught in your preferred language and ask how the university assesses language qualifications from Nepal.",
+    workWhileStudying: "Check your permit conditions and your program’s approval status before accepting work. Conditions may vary by application date.",
+    visaProcess: "Review the Danish residence permit requirements for your course and confirm which part of the application the institution completes.",
+    prOpportunities: "Check the job-seeking rules for your qualification, the program’s approval status and the date you applied for your residence permit.",
+    authority: "New to Denmark",
+    officialGuide: "https://www.nyidanmark.dk/en-GB/You-want-to-apply/Study/Higher-education",
+    faqs: [
+      { question: "Do I need to pay tuition in Denmark?", answer: "Ask the university to confirm your fee status and quote tuition for your degree. Check scholarship decisions separately before budgeting." },
+      { question: "Can I work after graduating in Denmark?", answer: "Check the official job-seeking and work permit guidance. Ask what your specific permission allows before accepting a job." },
+    ],
+  }),
 };
 
-/** Safe lookup — returns undefined when a slug has no enriched data yet. */
 export function getDestinationDetail(slug: string): DestinationDetail | undefined {
-  return destinationDetails[slug];
+  return Object.prototype.hasOwnProperty.call(destinationDetails, slug) ? destinationDetails[slug] : undefined;
+}
+
+// Current CMS text takes precedence over the original demonstration copy.
+export function getDestinationTagline(slug: string, tagline: string) {
+  const example = destinations.find(item => item.slug === slug);
+  return tagline && tagline !== example?.tagline ? tagline : getDestinationDetail(slug)?.tagline ?? tagline;
 }

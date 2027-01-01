@@ -3,6 +3,8 @@
 @tailwind utilities;
 
 :root {
+  --font-display: "Sora Variable";
+  --font-inter: "Plus Jakarta Sans Variable";
   /* Sky-blue surface tokens (mirror tailwind config for raw CSS use) */
   --sky-50: #f0f7ff;
   --sky-100: #e1effe;
@@ -192,7 +194,7 @@
 
 @layer utilities {
   /* Scroll-reveal: start hidden, fade-up when .reveal-in is added by IO */
-  .reveal {
+  .reveal.reveal-pending {
     opacity: 0;
     transform: translateY(28px);
     transition:
@@ -200,7 +202,7 @@
       transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
     will-change: transform, opacity;
   }
-  .reveal.reveal-in {
+  .reveal.reveal-in, .reveal.reveal-pending:focus-within {
     opacity: 1;
     transform: translateY(0);
   }
@@ -264,7 +266,7 @@
 .globe-canvas canvas:active { cursor: grabbing; }
 .globe-shadow { position: absolute; width: 46%; height: 7%; left: 27%; bottom: 15%; border-radius: 50%; background: #427c8e; opacity: .17; filter: blur(15px); }
 .globe-details { min-width: 0; padding: 28px; background: linear-gradient(145deg, #fff, #fbfdff); }
-.map-control { display: inline-flex; min-height: 36px; align-items: center; justify-content: center; gap: 7px; border: 1px solid #ffffffd9; border-radius: 999px; background: #ffffffdf; padding: 7px 13px; font-size: 10px; font-weight: 700; color: #305770; box-shadow: 0 3px 12px #2c66700a; }
+.map-control { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 7px; border: 1px solid #ffffffd9; border-radius: 999px; background: #ffffffdf; padding: 7px 13px; font-size: 10px; font-weight: 700; color: #305770; box-shadow: 0 3px 12px #2c66700a; }
 .map-control:hover { background: white; }
 .map-pin { display: flex; flex-direction: column; align-items: center; position: relative; transform: translateY(-20px); cursor: pointer; }
 .map-pin-leader { position: absolute; left: 50%; top: 50%; overflow: visible; pointer-events: none; }
@@ -390,14 +392,14 @@
 .country-facts > div:last-child { border: none; }
 .country-facts dt { display: flex; align-items: center; gap: 7px; color: #7b91a4; font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; }
 .country-facts dd { margin-top: 12px; font-size: 13px; font-weight: 600; line-height: 1.7; color: #244d75; }
-.country-guide-section { padding-top: 78px; scroll-margin-top: 105px; }
+.country-guide-section { padding-top: 78px; scroll-margin-top: 0; }
 .country-section-heading { margin-bottom: 30px; }
 .country-section-heading > h2 { margin-top: 16px; font-family: var(--font-display),sans-serif; font-size: clamp(30px,3vw,42px); font-weight: 600; line-height: 1.17; letter-spacing: -.04em; color: #153f6b; }
 .country-section-heading > p { margin-top: 15px; color: #73869b; font-size: 13px; line-height: 1.85; }
 .country-content-grid { display: grid; grid-template-columns: minmax(0,1fr) 320px; align-items: start; gap: 30px; }
 .country-guide { min-width: 0; border: 1px solid #dce8f2; border-radius: 23px; background: white; overflow: hidden; }
 .country-guide-tabs { display: flex; gap: 3px; overflow-x: auto; padding: 9px; background: #edf4fb; border-bottom: 1px solid #dce8f2; scrollbar-width: none; }
-.country-guide-tabs > button { flex: 1 0 auto; min-height: 44px; padding: 10px 12px; border-radius: 13px; font-size: 11px; font-weight: 600; color: #66809a; transition: color .2s, background .2s, box-shadow .2s; }
+.country-guide-tabs > button { flex: 1 0 auto; min-height: 44px; padding: 10px 12px; border-radius: 13px; font-size: 11px; font-weight: 600; color: #3e5e7e; transition: color .2s, background .2s, box-shadow .2s; }
 .country-guide-tabs > button[aria-selected=true] { background: white; color: #1e5fb4; box-shadow: 0 3px 8px #35649712; }
 .country-guide-tabs > button:hover { color: #1e5fb4; background: #ffffff90; }
 .country-guide-panel { min-height: 540px; padding: 30px; }
@@ -513,3 +515,39 @@
 .animate-marquee {
   animation: marquee 30s linear infinite;
 }
+
+/* Fixed navigation, modal scrolling and the shared headline accent. */
+html:has(dialog[open]), body:has(dialog[open]) { overflow: hidden; }
+html { scroll-padding-top: 76px; }
+.score-swoosh { position: relative; display: inline-block; }
+.score-swoosh::after {
+  content: ""; position: absolute; height: .16em; left: 0; right: 1%; top: 98%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none' width='240' height='14' viewBox='0 0 240 14'%3E%3Cpath fill='%23ffb01c' d='M1 10Q69 -8 231 7Q246 11 233 11Q125 1 5 14Q-2 14 1 10'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+}
+@media(max-width:1023px) { html { scroll-padding-block: 68px; } }
+@media (min-width: 1100px) {
+  .visa-rail:has(> .visa-card:nth-child(3):last-child) > .visa-card {
+    flex-basis: calc((100% - 48px) / 3);
+  }
+}
+@media (max-width: 639px) {
+  .section { padding-block: 48px; }
+  .globe-canvas { inset: 65px 0 48px; }
+  .globe-stage { min-height: clamp(395px, 110vw, 460px); }
+  .globe-details { padding: 21px; }
+  .map-pin-country { width: 36px; height: 36px; }
+  .map-pin-country .country-flag { width: 23px; height: 18px; }
+  .map-pin-label { font-size: 8px; padding-inline: 5px; }
+  .journey-timeline { margin-top: 38px; }
+}
+@media (pointer: coarse) {
+  .globe-canvas canvas { touch-action: pan-y !important; }
+  .destination-chip { min-height: 44px; }
+  select, input, textarea { font-size: max(16px, 1em); }
+}
+
+/* Verified visa announcements without a reusable portrait remain text-only. */
+.visa-card-portrait.visa-card-portrait--text { height: 102px; }
+.visa-card-portrait--text .visa-stamp { transform: none; bottom: 15px; }
+/* Keep approved congratulatory posters whole and legible, never crop to a face. */
+.visa-card-portrait.visa-card-portrait--poster { height: auto; aspect-ratio: 1 / 1; padding: 0; background: #fff; }

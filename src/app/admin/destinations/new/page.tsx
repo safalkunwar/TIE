@@ -1,8 +1,11 @@
+import { assertAdmin } from "@/lib/auth";
 import { createCountry } from "@/lib/actions";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-export default function NewCountryPage() {
+export default async function NewCountryPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const { error } = await searchParams;
+  await assertAdmin();
   async function action(formData: FormData) {
     "use server";
     const country = await createCountry(formData);
@@ -22,33 +25,35 @@ export default function NewCountryPage() {
           </Link>
         </div>
 
+        {error && <p role="alert" className="mb-4 text-sm text-red-700">{error === "duplicate" ? "This destination already exists. Edit it from the destination list." : "Enter a country name using Latin letters."}</p>}
+        <p className="mb-5 text-sm text-gray-600">New destinations start as drafts. Complete the details and select Published when ready.</p>
         <form action={action} className="space-y-6">
           <div>
-            <label className="block text-sm font-medium text-gray-700">Country Name</label>
+            <label htmlFor="country-name" className="block text-sm font-medium text-gray-700">Country Name</label>
             <input
               type="text"
-              name="name"
+              name="name" id="country-name"
               required
               className="mt-1 block w-full rounded-md border-0 py-1.5 px-3 text-gray-900 ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-ocean sm:text-sm"
               placeholder="e.g. Australia"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-sm font-medium text-gray-700">Flag Emoji</label>
+              <label htmlFor="country-flag" className="block text-sm font-medium text-gray-700">Flag Emoji</label>
               <input
                 type="text"
-                name="flag"
+                name="flag" id="country-flag"
                 defaultValue="🌍"
                 className="mt-1 block w-full rounded-md border-0 py-1.5 px-3 text-gray-900 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-ocean sm:text-sm"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700">Accent Color</label>
+              <label htmlFor="country-accent" className="block text-sm font-medium text-gray-700">Accent Color</label>
               <input
                 type="text"
-                name="accent"
+                name="accent" id="country-accent"
                 defaultValue="#5B8CFF"
                 className="mt-1 block w-full rounded-md border-0 py-1.5 px-3 text-gray-900 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-ocean sm:text-sm"
               />
@@ -56,9 +61,9 @@ export default function NewCountryPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700">Tagline</label>
+            <label htmlFor="country-tagline" className="block text-sm font-medium text-gray-700">Tagline</label>
             <textarea
-              name="tagline"
+              name="tagline" id="country-tagline"
               rows={2}
               className="mt-1 block w-full rounded-md border-0 py-1.5 px-3 text-gray-900 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-ocean sm:text-sm"
               placeholder="Short catchy tagline..."
@@ -70,7 +75,7 @@ export default function NewCountryPage() {
               type="submit"
               className="w-full rounded-md bg-ocean px-4 py-2 text-sm font-semibold text-white shadow hover:bg-ocean-deep"
             >
-              Create & Edit Details
+              Create draft
             </button>
           </div>
         </form>

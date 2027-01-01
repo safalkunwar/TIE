@@ -37,7 +37,7 @@ export default function DreamJourney() {
   }, [reduced]);
 
   return (
-    <section id="journey" className="journey-section section relative isolate scroll-mt-24">
+    <section id="journey" className="journey-section section relative isolate">
       <div className="journey-backdrop" aria-hidden>
         <Image src="/gallery/journey-graduation.jpg" alt="" fill sizes="100vw" className="object-cover" />
       </div>

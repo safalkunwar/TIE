@@ -2,72 +2,58 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
 import { promises as fs } from "fs";
 import path from "path";
-import prisma from "@/lib/db";
 
 const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads");
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
-const ALLOWED_VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
-const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+const formats = new Map([
+  ["video/mp4", { type: "video", ext: "mp4", signature: "66747970", offset: 4 }],
+  ["video/quicktime", { type: "video", ext: "mov", signature: "66747970", offset: 4 }],
+  ["video/webm", { type: "video", ext: "webm", signature: "1a45dfa3", offset: 0 }],
+  ["image/jpeg", { type: "photo", ext: "jpg", signature: "ffd8ff", offset: 0 }],
+  ["image/png", { type: "photo", ext: "png", signature: "89504e470d0a1a0a", offset: 0 }],
+  ["image/gif", { type: "photo", ext: "gif", signature: "47494638", offset: 0 }],
+  ["image/webp", { type: "photo", ext: "webp", signature: "57454250", offset: 8 }],
+]);
 
 export async function POST(req: NextRequest) {
-  const token = requireAdmin();
+  const token = await requireAdmin();
   if (!token) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  if (req.headers.get("sec-fetch-site") === "cross-site") {
+    return NextResponse.json({ error: "Open the admin site to upload media." }, { status: 403 });
+  }
+  if (Number(req.headers.get("content-length")) > MAX_FILE_SIZE + 1024 * 1024) {
+    return NextResponse.json({ error: "Choose a file under 50 MB." }, { status: 413 });
+  }
+  const formData = await req.formData().catch(() => null);
+  const file = formData?.get("file");
+  if (!(file instanceof File) || !file.size) {
+    return NextResponse.json({ error: "Choose a non-empty file." }, { status: 400 });
+  }
+  if (file.size > MAX_FILE_SIZE) {
+    return NextResponse.json({ error: "Choose a file under 50 MB." }, { status: 413 });
+  }
+  const format = formats.get(file.type);
+  if (!format || format.type !== (formData?.get("type") ?? "video")) {
+    return NextResponse.json({ error: "Unsupported format for this field." }, { status: 400 });
+  }
+
   try {
-    const formData = await req.formData();
-    const file = formData.get("file") as File | null;
-    const type = (formData.get("type") as string) || "video"; // "video" or "photo"
-
-    if (!file) {
-      return NextResponse.json({ error: "No file provided" }, { status: 400 });
+    const bytes = Buffer.from(await file.arrayBuffer());
+    const header = Buffer.from(format.signature, "hex");
+    if (bytes.length < 16 || !bytes.subarray(format.offset, format.offset + header.length).equals(header)) {
+      return NextResponse.json({ error: "The file contents do not match its format." }, { status: 400 });
     }
-
-    if (file.size > MAX_FILE_SIZE) {
-      return NextResponse.json(
-        { error: `File too large. Max size is ${MAX_FILE_SIZE / 1024 / 1024}MB` },
-        { status: 400 }
-      );
-    }
-
-    const mimeType = file.type;
-    const isVideo = ALLOWED_VIDEO_TYPES.includes(mimeType);
-    const isImage = ALLOWED_IMAGE_TYPES.includes(mimeType);
-
-    if (type === "video" && !isVideo) {
-      return NextResponse.json(
-        { error: "Invalid video type. Allowed: MP4, WebM, MOV" },
-        { status: 400 }
-      );
-    }
-
-    if (type === "photo" && !isImage) {
-      return NextResponse.json(
-        { error: "Invalid image type. Allowed: JPEG, PNG, WebP, GIF" },
-        { status: 400 }
-      );
-    }
-
-    if (!isVideo && !isImage) {
-      return NextResponse.json(
-        { error: "Invalid file type" },
-        { status: 400 }
-      );
-    }
-
     await fs.mkdir(UPLOAD_DIR, { recursive: true });
-
-    const ext = mimeType.split("/")[1].replace("quicktime", "mov");
-    const filename = `${Date.now()}-${Math.floor(Math.random() * 10000)}.${ext}`;
+    const filename = `${crypto.randomUUID()}.${format.ext}`;
     const filepath = path.join(UPLOAD_DIR, filename);
-
-    const bytes = await file.arrayBuffer();
-    await fs.writeFile(filepath, Buffer.from(bytes));
+    await fs.writeFile(filepath, bytes, { flag: "wx" });
 
     const url = `/uploads/${filename}`;
 
-    return NextResponse.json({ url, filename, size: file.size, type: mimeType });
+    return NextResponse.json({ url, filename, size: file.size, type: file.type });
   } catch (error) {
     console.error("Upload error:", error);
     return NextResponse.json(

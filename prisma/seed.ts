@@ -5,10 +5,10 @@ const prisma = new PrismaClient();
 
 async function main() {
   console.log('Seeding database with initial destinations...');
-  
+
   for (const d of destinations) {
     const existing = await prisma.country.findUnique({ where: { slug: d.slug } });
-    
+
     if (!existing) {
       await prisma.country.create({
         data: {
@@ -16,10 +16,19 @@ async function main() {
           name: d.name,
           flag: d.flag,
           tagline: d.tagline,
- //this is in thetesting phase
-              name: u,
-            })),
-          },
+          tuition: '',
+          intake: '',
+          language: '',
+          workWhileStudying: '',
+          postStudyWork: '',
+          scholarships: '',
+          visaPathway: '',
+          image: '',
+          accent: '#000000',
+          lat: null,
+          lng: null,
+          sortOrder: 0,
+          published: true,
         },
       });
       console.log(`Created country: ${d.name}`);
@@ -27,7 +36,7 @@ async function main() {
       console.log(`Country already exists: ${d.name}`);
     }
   }
-  
+
   console.log('Seeding finished.');
 }
 

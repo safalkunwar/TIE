@@ -1,86 +1,137 @@
-﻿"use client";
+"use client";
 
-import Icon from "@/components/ui/Icon";
-import type { TestPrepProgram } from "@/data/testPrep";
-import { useReveal } from "@/hooks/useReveal";
+import { useRef, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { ArrowRight, ArrowUpRight, Check, Columns2, X } from "lucide-react";
+import { testPrepPrograms, type TestPrepProgram } from "@/data/testPrep";
+import styles from "@/app/test-prep/prep.module.css";
 
-export default function TestPrepCard({ program }: { program: TestPrepProgram }) {
-  const ref = useReveal<HTMLDivElement>();
+const filters = ["All programs", "English tests", "Admissions", "Japanese"];
+function category(slug: string) {
+  if (["ielts", "toefl", "pte"].includes(slug)) return 1;
+  return slug === "japanese-language" ? 3 : 2;
+}
+
+function ProgramInfo({ program }: { program: TestPrepProgram }) {
   return (
-    <div
-      ref={ref}
-      className="reveal card group relative flex flex-col gap-4 overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-card-hover"
-    >
-      <div className="absolute -right-6 -top-6 h-12 w-12 rounded-full bg-azure/10 opacity-0 blur-2xl transition-opacity group-hover:opacity-100" />
-      <div className="flex items-center gap-3">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-ocean/10 text-ocean text-xl">
-          {program.glyph}
-        </span>
-        <div>
-          <h3 className="font-display text-lg font-bold text-mist">
-            {program.name}
-          </h3>
-          <span className="text-xs font-semibold uppercase tracking-wider text-ocean">
-            Test Preparation
-          </span>
-        </div>
+    <>
+      <div className={styles.infoHeader}>
+        <Image unoptimized width={74} height={74} src={"/prep/" + program.slug + ".webp"} alt="" />
+        <h2 id="program-title">{program.name}</h2>
       </div>
-
-      <p className="text-sm leading-relaxed text-mist-muted">
-        {program.summary}
-      </p>
-
-      <dl className="grid grid-cols-2 gap-3 text-sm">
-        <div className="rounded-2xl bg-slate-50 p-3">
-          <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            Format
-          </dt>
-          <dd className="mt-1 text-slate-700">{program.format}</dd>
-        </div>
-        <div className="rounded-2xl bg-slate-50 p-3">
-          <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            Duration
-          </dt>
-          <dd className="mt-1 text-slate-700">{program.duration}</dd>
-        </div>
-        <div className="rounded-2xl bg-slate-50 p-3">
-          <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            Scoring
-          </dt>
-          <dd className="mt-1 text-slate-700">{program.scoreScale}</dd>
-        </div>
-        <div className="rounded-2xl bg-slate-50 p-3">
-          <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            Best for
-          </dt>
-          <dd className="mt-1 text-slate-700">{program.whoFor}</dd>
-        </div>
+      <p>{program.whoFor}</p>
+      <dl className={styles.stats}>
+        <div><dt>Test duration</dt><dd>{program.duration}</dd></div>
+        <div><dt>Scoring</dt><dd>{program.scoreScale}</dd></div>
       </dl>
+      <h3>Format</h3>
+      <p>{program.format}</p>
+      <h3>What you’ll practise</h3>
+      <ul>
+        {program.focus.map(line => <li key={line}><Check size={17} />{line}</li>)}
+      </ul>
+      {program.sections.map(section => (
+        <div key={section.heading}><h3>{section.heading}</h3><p>{section.body}</p></div>
+      ))}
+      <a className={styles.source} target="_blank" rel="noopener noreferrer" href={program.sourceUrl}>
+        Official guide from {program.sourceLabel} <ArrowUpRight size={15} />
+      </a>
+    </>
+  );
+}
 
-      <div>
-        <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-ocean">
-          Preparation focus
-        </h4>
-        <ul className="space-y-2">
-          {program.focus.map((f) => (
-            <li key={f} className="flex items-start gap-2 text-sm text-mist-muted">
-              <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
-              <span>{f}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
+const comparisonRows = [
+  ["whoFor", "Who it suits"], ["format", "Format"], ["duration", "Test duration"], ["scoreScale", "Scoring"],
+] as const;
 
-      <div className="mt-auto space-y-3 border-t border-slate-100 pt-4">
-        {program.sections.map((s) => (
-          <div key={s.heading}>
-            <h5 className="text-sm font-bold text-mist">{s.heading}</h5>
-            <p className="mt-1 text-sm leading-relaxed text-mist-muted">
-              {s.body}
-            </p>
+function ComparePrograms({ programs }: { programs: TestPrepProgram[] }) {
+  const [pair, setPair] = useState([programs[0], programs[1] ?? testPrepPrograms[0]]);
+  return (
+    <>
+      <h2 id="program-title">Compare programs</h2>
+      <p>Check which tests your university accepts before booking an exam.</p>
+      <div className={styles.compare}>
+        {pair.map((program, i) => (
+          <select key={i} aria-label={"Program " + (i + 1)} value={program.slug}
+            onChange={e => {
+              const next = [...pair];
+              next[i] = testPrepPrograms.find(p => p.slug === e.target.value)!;
+              setPair(next);
+            }}>
+            {testPrepPrograms.map(p => <option key={p.slug} value={p.slug} disabled={p === pair[1-i]}>{p.name}</option>)}
+          </select>
+        ))}
+        {comparisonRows.map(([key, label]) => (
+          <div key={key} className="contents">
+            <h3 className="col-span-2">{label}</h3>
+            {pair.map(p => <p key={p.slug}>{p[key]}</p>)}
           </div>
         ))}
       </div>
-    </div>
+    </>
+  );
+}
+
+export default function ProgramDirectory() {
+  const modal = useRef<HTMLDialogElement>(null);
+  const [filter, setFilter] = useState(0);
+  const [selected, setSelected] = useState<TestPrepProgram | null>(null);
+  const programs = testPrepPrograms.filter(p => !filter || category(p.slug) === filter);
+  function open(program: TestPrepProgram | null) {
+    setSelected(program);
+    modal.current?.showModal();
+    modal.current?.scrollTo(0, 0);
+  }
+
+  return (
+    <section id="programs" className={"container-x " + styles.directory} aria-labelledby="programs-title">
+      <div className={styles.heading}>
+        <h2 id="programs-title">Choose your program</h2>
+        <div className={styles.filters} role="group" aria-label="Filter programs">
+          {filters.map((label, i) => (
+            <button type="button" key={label} onClick={() => setFilter(i)} aria-pressed={filter === i}>{label}</button>
+          ))}
+        </div>
+      </div>
+      <span className="sr-only" role="status">{programs.length} programs shown</span>
+      <div className={styles.grid}>
+        {programs.map(p => (
+          <button type="button" key={p.slug} className={styles.program} data-course={p.slug} onClick={() => open(p)}
+            aria-haspopup="dialog" aria-label={"View " + p.name + " program"}>
+            <Image unoptimized width={150} height={150} src={"/prep/" + p.slug + ".webp"} alt="" />
+            <span className={styles.label}>{["", "English test", "Admissions test", "Language"][category(p.slug)]}</span>
+            <strong>{p.name}</strong>
+            <span className={styles.summary}>{p.summary}</span>
+            <span className={styles.view}>View program <ArrowRight size={17} /></span>
+          </button>
+        ))}
+        {(programs.length % 3 !== 0) && (
+          <button type="button" className={styles.help} onClick={() => open(null)} aria-haspopup="dialog">
+            <Columns2 size={25} /><strong>Which test fits your plans?</strong>
+            <span>Compare programs <ArrowRight size={17} /></span>
+          </button>
+        )}
+      </div>
+      {programs.length % 3 === 0 && (
+        <button type="button" className={styles.compareLink} onClick={() => open(null)} aria-haspopup="dialog">
+          <Columns2 size={19} /> Compare programs
+        </button>
+      )}
+      <dialog ref={modal} className={styles.dialog} aria-labelledby="program-title" data-lenis-prevent
+        onClick={e => { if (e.target === e.currentTarget) modal.current?.close(); }}>
+        <div className={styles.closeRow}>
+          <button type="button" aria-label="Close dialog" onClick={() => modal.current?.close()}><X size={20} /></button>
+        </div>
+        <div className={styles.details}>
+          {selected ? <ProgramInfo program={selected} /> : <ComparePrograms key={filter} programs={programs} />}
+        </div>
+        <div className={styles.bottom}>
+          <Link className={styles.primary} href={selected ? "/book?exam=" + selected.slug : "/book?topic=tests"}>
+            {selected ? "Ask about " + selected.name : "Talk to a counsellor"} <ArrowRight size={17} />
+          </Link>
+        </div>
+      </dialog>
+    </section>
   );
 }

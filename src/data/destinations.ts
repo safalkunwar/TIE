@@ -1,3 +1,5 @@
+export type MapDestination = Pick<Destination, "slug" | "name" | "flag" | "lat" | "lng" | "tagline" | "intake" | "language" | "topUniversities">;
+
 export type Destination = {
   slug: string;
   name: string;

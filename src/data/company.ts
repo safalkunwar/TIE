@@ -58,13 +58,13 @@ export const servicesData: ServicesData[] = [
   },
   {
     title: "Visa Processing",
-    desc: "Complete documentation support, financials coaching and mock interviews for a 97% success rate.",
+    desc: "Prepare your visa documents, organise financial evidence and practise interview questions with a counsellor.",
     icon: "shield",
     bullets: [
       "Document checklist & verification",
       "Financial-capacity coaching",
       "Mock visa interviews",
-      "97% visa success rate",
+      "Application review before filing",
     ],
     detail:
       "Our team prepares your visa file, coaches you on the financials and runs mock interviews so you walk into the embassy confident.",
@@ -113,7 +113,7 @@ export const company = {
   },
 
   mission:
-    "To provide reliable, high-quality guidance and comprehensive support to students who want to study abrroad — making the journey from dream to degree seamless, ethical and successful.",
+    "To provide reliable, high-quality guidance and comprehensive support to students who want to study abroad — making the journey from dream to degree seamless, ethical and successful.",
   vision:
     "To be Nepal's most trusted bridge between ambitious students and world-class international education.",
 

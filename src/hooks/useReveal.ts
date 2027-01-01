@@ -20,11 +20,12 @@ export function useReveal<T extends HTMLElement = HTMLDivElement>(
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
-    if (reduced) {
+    if (reduced || !("IntersectionObserver" in window)) {
       node.classList.add("reveal-in");
       return;
     }
 
+    if (node.getBoundingClientRect().top >= window.innerHeight) node.classList.add("reveal-pending");
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {

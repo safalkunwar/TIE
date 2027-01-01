@@ -7,7 +7,7 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import Image from "next/image";
 import * as THREE from "three";
 import { latLngToVector3, flightArcPoints } from "@/lib/geo";
-import type { Destination } from "@/data/destinations";
+import type { MapDestination as Destination } from "@/data/destinations";
 import CountryFlag from "@/components/ui/CountryFlag";
 
 const RADIUS = 2;
@@ -135,7 +135,7 @@ export default function GlobeScene(props: GlobeSceneProps) {
     <Canvas
       camera={{ position: INITIAL_CAMERA.toArray(), fov: 40 }}
       dpr={[1, 1.5]}
-      frameloop={props.running && !props.reducedMotion ? "always" : "demand"}
+      frameloop={props.running && props.autoRotate && !props.reducedMotion ? "always" : "demand"}
       gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
       onCreated={({ gl }) => {
         gl.domElement.addEventListener("webglcontextlost", (event) => {

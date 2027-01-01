@@ -2,12 +2,19 @@
 
 import { revalidatePath } from "next/cache";
 import prisma from "./db";
-import { requireAdmin } from "./auth";
+import { assertAdmin } from "./auth";
+import { isImageUrl, isVideoUrl, parsePhotos } from "@/components/admin/media";
+import { redirect } from "next/navigation";
 
 // General Country CRUD
 export async function createCountry(formData: FormData) {
-  const name = formData.get("name") as string;
-  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  await assertAdmin();
+  const name = String(formData.get("name") || "").trim();
+  const slug = name.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  if (!slug) redirect("/admin/destinations/new?error=name");
+  if (await prisma.country.findUnique({ where: { slug }, select: { id: true } })) {
+    redirect("/admin/destinations/new?error=duplicate");
+  }
 
   const country = await prisma.country.create({
     data: {
@@ -27,16 +34,20 @@ export async function createCountry(formData: FormData) {
       lat: formData.get("lat") ? parseFloat(formData.get("lat") as string) : null,
       lng: formData.get("lng") ? parseFloat(formData.get("lng") as string) : null,
       sortOrder: formData.get("sortOrder") ? parseInt(formData.get("sortOrder") as string) : 0,
-      published: formData.get("published") !== "false",
+      published: false, // The initial form only collects a name and a tagline.
     },
   });
 
   revalidatePath("/admin/destinations");
+  revalidatePath("/admin/dashboard");
   return country;
 }
 
 export async function updateCountry(id: string, formData: FormData) {
-  await prisma.country.update({
+  await assertAdmin();
+  const image = String(formData.get("image") || "").trim();
+  const previous = await prisma.country.findUniqueOrThrow({ where: { id }, select: { image: true, hero: { select: { id: true } } } });
+  const country = await prisma.country.update({
     where: { id },
     data: {
       name: formData.get("name") as string,
@@ -49,28 +60,33 @@ export async function updateCountry(id: string, formData: FormData) {
       postStudyWork: formData.get("postStudyWork") as string,
       scholarships: formData.get("scholarships") as string,
       visaPathway: formData.get("visaPathway") as string,
-      image: formData.get("image") as string,
+      image,
+      ...(previous.hero && previous.image !== image ? { hero: { update: { image } } } : {}),
       accent: formData.get("accent") as string,
       lat: formData.get("lat") ? parseFloat(formData.get("lat") as string) : null,
       lng: formData.get("lng") ? parseFloat(formData.get("lng") as string) : null,
       sortOrder: formData.get("sortOrder") ? parseInt(formData.get("sortOrder") as string) : 0,
-      published: formData.get("published") !== "false",
+      published: formData.get("published") === "true",
     },
   });
 
-  revalidatePath("/admin/destinations");
-  revalidatePath(`/country/${formData.get("slug")}`);
-  revalidatePath("/");
+  refreshDestinations(country.slug);
 }
 
 export async function deleteCountry(id: string) {
+  await assertAdmin();
   const country = await prisma.country.findUnique({ where: { id } });
   if (country) {
     await prisma.country.delete({ where: { id } });
-    revalidatePath("/admin/destinations");
-    revalidatePath(`/country/${country.slug}`);
-    revalidatePath("/");
+    refreshDestinations(country.slug);
   }
+}
+
+function refreshDestinations(slug: string) {
+  // The destination list also appears in site-wide navigation.
+  revalidatePath("/", "layout");
+  revalidatePath(`/country/${slug}`);
+  revalidatePath("/sitemap.xml");
 }
 
 async function revalidateCountry(countryId: string) {
@@ -84,6 +100,7 @@ async function revalidateCountry(countryId: string) {
 
 // Universities
 export async function addUniversity(countryId: string, formData: FormData) {
+  await assertAdmin();
   await prisma.university.create({
     data: {
       name: formData.get("name") as string,
@@ -96,12 +113,14 @@ export async function addUniversity(countryId: string, formData: FormData) {
 }
 
 export async function deleteUniversity(id: string, countryId: string) {
-  await prisma.university.delete({ where: { id } });
+  await assertAdmin();
+  await prisma.university.delete({ where: { id, countryId } });
   await revalidateCountry(countryId);
 }
 
 // Scholarships
 export async function addScholarship(countryId: string, formData: FormData) {
+  await assertAdmin();
   await prisma.countryScholarship.create({
     data: {
       name: formData.get("name") as string,
@@ -115,12 +134,14 @@ export async function addScholarship(countryId: string, formData: FormData) {
 }
 
 export async function deleteScholarship(id: string, countryId: string) {
-  await prisma.countryScholarship.delete({ where: { id } });
+  await assertAdmin();
+  await prisma.countryScholarship.delete({ where: { id, countryId } });
   await revalidateCountry(countryId);
 }
 
 // FAQs
 export async function addFAQ(countryId: string, formData: FormData) {
+  await assertAdmin();
   await prisma.fAQ.create({
     data: {
       question: formData.get("question") as string,
@@ -132,19 +153,21 @@ export async function addFAQ(countryId: string, formData: FormData) {
 }
 
 export async function deleteFAQ(id: string, countryId: string) {
-  await prisma.fAQ.delete({ where: { id } });
+  await assertAdmin();
+  await prisma.fAQ.delete({ where: { id, countryId } });
   await revalidateCountry(countryId);
 }
 
 // Testimonials
 export async function addTestimonial(countryId: string, formData: FormData) {
-  if (!requireAdmin()) throw new Error("Admin sign-in required");
+  await assertAdmin();
+  const avatar = String(formData.get("avatar") || "").trim();
   const sourceUrl = (formData.get("sourceUrl") as string || "").trim();
   await prisma.testimonial.create({
     data: {
       studentName: formData.get("studentName") as string,
       quote: formData.get("quote") as string,
-      avatar: formData.get("avatar") as string || null,
+      avatar: isImageUrl(avatar) ? avatar : null,
       visaGranted: formData.get("visaGranted") === "on",
       sourceUrl: /^https?:\/\//.test(sourceUrl) ? sourceUrl : null,
       countryId,
@@ -154,163 +177,112 @@ export async function addTestimonial(countryId: string, formData: FormData) {
 }
 
 export async function setTestimonialVisaStatus(id: string, countryId: string, visaGranted: boolean) {
-  if (!requireAdmin()) throw new Error("Admin sign-in required");
+  await assertAdmin();
   await prisma.testimonial.updateMany({ where: { id, countryId }, data: { visaGranted } });
   await revalidateCountry(countryId);
 }
 
 export async function deleteTestimonial(id: string, countryId: string) {
-  await prisma.testimonial.delete({ where: { id } });
+  await assertAdmin();
+  await prisma.testimonial.delete({ where: { id, countryId } });
   await revalidateCountry(countryId);
 }
 
-// Generic reordering + visibility for nested relation rows.
-// `table` is one of: "university", "countryScholarship", "faq", "testimonial".
-export async function reorderItems(
-  countryId: string,
-  table: string,
-  orderedIds: string[],
-) {
-  for (let i = 0; i < orderedIds.length; i++) {
-    const id = orderedIds[i];
-    const model = (prisma as any)[table];
-    if (model) {
-      await model.update({ where: { id }, data: { sortOrder: i } });
-    }
-  }
-  revalidatePath(`/admin/destinations/${countryId}/edit`);
-  revalidatePath(`/country/${await getSlug(countryId)}`);
-  revalidatePath("/");
-}
-
+// Prisma generates fAQ for the FAQ model. Keep row operations scoped to their country.
 export async function toggleVisibility(
   countryId: string,
-  table: string,
+  table: "university" | "countryScholarship" | "faq" | "testimonial",
   id: string,
   published: boolean,
 ) {
-  const model = (prisma as any)[table];
-  if (model) {
-    await model.update({ where: { id }, data: { published } });
+  await assertAdmin();
+  const changes = { where: { id, countryId }, data: { published } };
+  switch (table) {
+    case "university": await prisma.university.update(changes); break;
+    case "countryScholarship": await prisma.countryScholarship.update(changes); break;
+    case "faq": await prisma.fAQ.update(changes); break;
+    case "testimonial": await prisma.testimonial.update(changes); break;
+    default: throw new Error("Invalid content type");
   }
-  revalidatePath(`/admin/destinations/${countryId}/edit`);
-  revalidatePath(`/country/${await getSlug(countryId)}`);
-  revalidatePath("/");
+  await revalidateCountry(countryId);
 }
 
-async function getSlug(countryId: string): Promise<string> {
-  const c = await prisma.country.findUnique({ where: { id: countryId } });
-  return c?.slug || "";
+// Video testimonials
+function videoFields(formData: FormData) {
+  const field = (key: string) => String(formData.get(key) || "").trim();
+  const videoUrl = field("videoUrl");
+  const thumbnailUrl = field("thumbnailUrl");
+  const photos = parsePhotos(field("photos"));
+  const validMedia = isVideoUrl(videoUrl) && isImageUrl(thumbnailUrl) && photos.every(isImageUrl);
+  return {
+    name: field("name"),
+    personType: field("personType") === "parent" ? "parent" : "student",
+    country: field("country") || null,
+    university: field("university") || null,
+    result: field("result") || null,
+    quote: field("quote") || null,
+    videoUrl, thumbnailUrl,
+    photos: JSON.stringify(photos),
+    featured: field("featured") === "on",
+    displayOrder: Number(field("displayOrder")) || 0,
+    published: validMedia && field("published") === "on",
+  };
 }
 
-// Video Testimonials
-export async function addVideoTestimonial(formData: FormData) {
-  requireAdmin();
-
-  const name = formData.get("name") as string;
-  const personType = formData.get("personType") as string;
-  const country = (formData.get("country") as string) || null;
-  const university = (formData.get("university") as string) || null;
-  const result = (formData.get("result") as string) || null;
-  const quote = (formData.get("quote") as string) || null;
-  const videoUrl = formData.get("videoUrl") as string;
-  const thumbnailUrl = formData.get("thumbnailUrl") as string;
-  const featured = formData.get("featured") === "on";
-  const displayOrder = formData.get("displayOrder") ? parseInt(formData.get("displayOrder") as string) : 0;
-  const published = formData.get("published") !== "false";
-
-  // Handle photos - convert comma-separated to JSON array
-  const photosRaw = (formData.get("photos") as string) || "[]";
-  const photosArray = photosRaw.split(",").filter(p => p.trim()).map(p => p.trim());
-  const photosJson = JSON.stringify(photosArray);
-
-  await prisma.videoTestimonial.create({
-    data: {
-      name,
-      personType,
-      country,
-      university,
-      result,
-      quote,
-      videoUrl,
-      thumbnailUrl,
-      photos: photosJson,
-      featured,
-      displayOrder,
-      published,
-    },
-  });
-
+function refreshVideos() {
   revalidatePath("/admin/video-testimonials");
+  revalidatePath("/admin/dashboard");
   revalidatePath("/");
+}
+
+export async function addVideoTestimonial(formData: FormData) {
+  await assertAdmin();
+  await prisma.videoTestimonial.create({ data: videoFields(formData) });
+  refreshVideos();
 }
 
 export async function updateVideoTestimonial(id: string, formData: FormData) {
-  requireAdmin();
-
-  // Handle photos - convert comma-separated to JSON array
-  const photosRaw = (formData.get("photos") as string) || "[]";
-  const photosArray = photosRaw.split(",").filter(p => p.trim()).map(p => p.trim());
-  const photosJson = JSON.stringify(photosArray);
-
-  await prisma.videoTestimonial.update({
-    where: { id },
-    data: {
-      name: formData.get("name") as string,
-      personType: formData.get("personType") as string,
-      country: (formData.get("country") as string) || null,
-      university: (formData.get("university") as string) || null,
-      result: (formData.get("result") as string) || null,
-      quote: (formData.get("quote") as string) || null,
-      videoUrl: formData.get("videoUrl") as string,
-      thumbnailUrl: formData.get("thumbnailUrl") as string,
-      photos: photosJson,
-      featured: formData.get("featured") === "on",
-      displayOrder: formData.get("displayOrder") ? parseInt(formData.get("displayOrder") as string) : 0,
-      published: formData.get("published") !== "false",
-    },
-  });
-
-  revalidatePath("/admin/video-testimonials");
-  revalidatePath("/");
+  await assertAdmin();
+  await prisma.videoTestimonial.update({ where: { id }, data: videoFields(formData) });
+  refreshVideos();
 }
 
 export async function deleteVideoTestimonial(id: string) {
-  requireAdmin();
+  await assertAdmin();
   await prisma.videoTestimonial.delete({ where: { id } });
-  revalidatePath("/admin/video-testimonials");
-  revalidatePath("/");
+  refreshVideos();
 }
 
 export async function toggleVideoFeatured(id: string, featured: boolean) {
-  requireAdmin();
-  await prisma.videoTestimonial.update({
-    where: { id },
-    data: { featured },
-  });
-  revalidatePath("/admin/video-testimonials");
-  revalidatePath("/");
+  await assertAdmin();
+  await prisma.videoTestimonial.update({ where: { id }, data: { featured } });
+  refreshVideos();
 }
 
-export async function reorderVideoTestimonials(orderedIds: string[]) {
-  requireAdmin();
-  for (let i = 0; i < orderedIds.length; i++) {
-    const id = orderedIds[i];
-    await prisma.videoTestimonial.update({
-      where: { id },
-      data: { displayOrder: i },
+export async function moveVideoTestimonial(id: string, direction: -1 | 1) {
+  await assertAdmin();
+  await prisma.$transaction(async (db) => {
+    const videos = await db.videoTestimonial.findMany({
+      select: { id: true },
+      orderBy: [{ displayOrder: "asc" }, { createdAt: "asc" }],
     });
-  }
-  revalidatePath("/admin/video-testimonials");
-  revalidatePath("/");
+    const index = videos.findIndex(video => video.id === id);
+    const target = index + direction;
+    if (index === -1 || target < 0 || target >= videos.length) return;
+    [videos[index], videos[target]] = [videos[target], videos[index]];
+    for (const [displayOrder, video] of videos.entries()) {
+      await db.videoTestimonial.update({ where: { id: video.id }, data: { displayOrder } });
+    }
+  });
+  refreshVideos();
 }
 
 export async function toggleVideoVisibility(id: string, published: boolean) {
-  requireAdmin();
-  await prisma.videoTestimonial.update({
-    where: { id },
-    data: { published },
-  });
-  revalidatePath("/admin/video-testimonials");
-  revalidatePath("/");
+  await assertAdmin();
+  const video = await prisma.videoTestimonial.findUniqueOrThrow({ where: { id } });
+  if (published && (!isVideoUrl(video.videoUrl) || !isImageUrl(video.thumbnailUrl) || !parsePhotos(video.photos).every(isImageUrl))) {
+    redirect("/admin/video-testimonials/" + id + "/edit");
+  }
+  await prisma.videoTestimonial.update({ where: { id }, data: { published } });
+  refreshVideos();
 }

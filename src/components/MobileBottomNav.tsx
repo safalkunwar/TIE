@@ -1,92 +1,35 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
-import Icon from "@/components/ui/Icon";
+import { useNavigation } from "@/hooks/useNavigation";
+import { CalendarDays, Compass, GraduationCap, House, LayoutGrid } from "lucide-react";
 
-type Tab = {
-  label: string;
-  href: string;
-  icon: "home" | "compass" | "cap" | "grid" | "user";
-};
-
-const tabs: Tab[] = [
-  { label: "Home", href: "/", icon: "home" },
-  { label: "Explore", href: "/#destinations", icon: "compass" },
-  { label: "Prep", href: "/test-prep", icon: "cap" },
-  { label: "Services", href: "/services", icon: "grid" },
-  { label: "Book", href: "/book", icon: "user" },
+const tabs = [
+  { label: "Home", href: "/", icon: House },
+  { label: "Explore", href: "/#destinations", icon: Compass },
+  { label: "Test Prep", href: "/test-prep", icon: GraduationCap },
+  { label: "Services", href: "/services", icon: LayoutGrid },
+  { label: "Book", href: "/book", icon: CalendarDays },
 ];
 
-function isActive(href: string, pathname: string) {
-  if (href === "/") return pathname === "/";
-  if (href.startsWith("/#")) return false;
-  return pathname.startsWith(href);
-}
-
 export default function MobileBottomNav() {
-  const pathname = usePathname();
-  const [visible, setVisible] = useState(true);
-  const [lastScrollY, setLastScrollY] = useState(0);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const currentY = window.scrollY;
-      if (currentY > lastScrollY && currentY > 80) {
-        setVisible(false);
-      } else {
-        setVisible(true);
-      }
-      setLastScrollY(currentY);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [lastScrollY]);
-
+  const { path, current } = useNavigation();
   return (
-    <nav
-      className="fixed inset-x-0 bottom-0 z-50 lg:hidden transition-all duration-300"
-      aria-label="Mobile navigation"
-    >
-      <div
-        className={`mx-auto max-w-lg bg-white/95 px-4 pt-2 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl border-t border-slate-200 shadow-lg transition-all duration-300 ${
-          visible ? "translate-y-0 opacity-100" : "translate-y-full opacity-0"
-        }`}
-      >
-        <ul className="flex items-center justify-between">
-          {tabs.map((tab) => {
-            const active = isActive(tab.href, pathname);
-            return (
-              <li key={tab.href}>
-                <Link
-                  href={tab.href}
-                  className={`flex flex-col items-center gap-1 py-2.5 px-3 text-xs font-medium transition-all duration-300 ${
-                    active
-                      ? "text-ocean"
-                      : "text-slate-400 active:text-slate-600"
-                  }`}
-                  aria-current={active ? "page" : undefined}
-                >
-                  <div
-                    className={`flex h-10 w-10 items-center justify-center rounded-full transition-all duration-300 ${
-                      active
-                        ? "bg-ocean/10 shadow-md"
-                        : "bg-slate-100 hover:bg-slate-200"
-                    }`}
-                  >
-                    <Icon
-                      name={tab.icon}
-                      className={`h-5 w-5 ${active ? "text-ocean" : "text-slate-500"}`}
-                    />
-                  </div>
-                  <span>{tab.label}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
+    <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-5px_24px_#0b295309] backdrop-blur-lg lg:hidden" aria-label="Mobile navigation">
+      <ul className="mx-auto grid max-w-2xl grid-cols-5">
+        {tabs.map(({ href, label, icon: Icon }) => {
+          const active = current === href || (href === "/" && ["/#stories", "/#about"].includes(current));
+          return (
+            <li key={href}>
+              <Link href={href === "/" && path === "/" ? "/#top" : href} aria-current={active ? "page" : undefined}
+                className={"relative flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-bold " +
+                  (active ? "text-[#0962db] before:absolute before:top-0 before:h-[3px] before:w-9 before:rounded-full before:bg-current" : "text-[#53647b]")}>
+                <Icon size={21} strokeWidth={active ? 2.35 : 1.8} />{label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </nav>
   );
 }

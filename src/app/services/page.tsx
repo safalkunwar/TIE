@@ -1,56 +1,88 @@
-﻿import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import { pageMetadata } from "@/lib/seo";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowDown, ArrowRight, ArrowUpRight, Plane } from "lucide-react";
 import CTA from "@/components/CTA";
-import SectionHeading from "@/components/ui/SectionHeading";
-import ServiceCard from "@/components/ServiceCard";
+import Footer from "@/components/Footer";
 import MobileBottomNav from "@/components/MobileBottomNav";
-import MobileBottomCTA from "@/components/MobileBottomCTA";
+import Navbar from "@/components/Navbar";
+import ServiceCard from "@/components/ServiceCard";
 import { servicesData } from "@/data/company";
-import { destinations } from "@/data/destinations";
+import prisma from "@/lib/db";
+import styles from "./services.module.css";
 
-export const dynamic = "force-dynamic";
+export const metadata = pageMetadata(
+  "/services", "Study Abroad Services",
+  "Explore study abroad counselling, test preparation, university applications, visa support and pre-departure planning with TIE Nepal in Pokhara.",
+);
 
-export const metadata = {
-  title: "Our Services | TIE Nepal",
-  description:
-    "End-to-end study-abroad support — career counselling, test preparation, university applications, visa processing, pre-departure briefing and ongoing support.",
-};
-
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const destinations = await prisma.country.findMany({
+    where: { published: true }, orderBy: { sortOrder: "asc" },
+    select: { slug: true, name: true, flag: true },
+  });
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#F4F9FF] via-[#E7F1FE] to-[#F4F9FF] text-slate-900 pb-20 lg:pb-0">
+    <div className={styles.page}>
       <Navbar countries={destinations} />
+      <main id="main-content" tabIndex={-1}>
+        <section className={styles.hero}>
+          <div className={`container-x ${styles.heroGrid}`}>
+            <div>
+              <p className={styles.eyebrow}>Our services</p>
+              <h1>
+                Study abroad <br />
+                <span>with a plan.</span>
+              </h1>
+              <p className={styles.intro}>
+                Our counsellors in Pokhara help you compare courses, prepare your
+                application and plan your first days abroad.
+              </p>
+              <div className={styles.actions}>
+                <Link href="/book" className={styles.primary}>
+                  Book a free consultation <ArrowRight size={17} aria-hidden />
+                </Link>
+                <a href="#services" className={styles.link}>
+                  Explore services <ArrowDown size={16} aria-hidden />
+                </a>
+              </div>
+            </div>
+            <div className={styles.photo}>
+              <Image
+                src="/gallery/journey-graduation.jpg"
+                alt="Students celebrating graduation"
+                fill
+                priority
+                sizes="(min-width: 1280px) 515px, (min-width: 880px) 43vw, 90vw"
+              />
+              <svg className={styles.trail} viewBox="0 0 150 90" aria-hidden="true">
+                <path d="M2 82C85 84 90 21 60 34S62 91 134 12" />
+              </svg>
+              <span className={styles.plane} aria-hidden="true">
+                <Plane size={27} />
+              </span>
+            </div>
+          </div>
+        </section>
 
-      <section className="relative pt-32 pb-12">
-        <div className="container-x">
-          <SectionHeading
-            eyebrow="What we do"
-            title={
-              <>
-                Every step,{" "}
-                <span className="text-gradient-ocean">handled for you.</span>
-              </>
-            }
-            description="From your first question to graduation day — these are the ways our team carries you forward, end to end."
-            align="left"
-          />
-        </div>
-      </section>
-
-      <section className="pb-24 lg:pb-24">
-        <div className="container-x">
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <section id="services" className={`container-x ${styles.directory}`} aria-labelledby="services-title">
+          <div className={styles.heading}>
+            <p className={styles.eyebrow}>Student support</p>
+            <h2 id="services-title">Where do you need help?</h2>
+            <p>Choose a service to see what we cover and what to bring to your consultation.</p>
+            <Link href="/book?topic=scholarships" className={styles.link}>
+              Ask about scholarships <ArrowUpRight size={17} aria-hidden />
+            </Link>
+          </div>
+          <div>
             {servicesData.map((service) => (
-              <ServiceCard key={service.title} service={service} />
+              <ServiceCard key={service.icon} service={service} />
             ))}
           </div>
-        </div>
-      </section>
-
-      <CTA countries={destinations} />
+        </section>
+        <CTA />
+      </main>
       <Footer />
       <MobileBottomNav />
-      <MobileBottomCTA />
     </div>
   );
 }

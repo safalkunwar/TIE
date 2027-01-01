@@ -1,52 +1,47 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import prisma from "@/lib/db";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BookConsultation from "@/components/book/BookConsultation";
 import MobileBottomNav from "@/components/MobileBottomNav";
-import MobileBottomCTA from "@/components/MobileBottomCTA";
+import { testPrepPrograms } from "@/data/testPrep";
+import { consultationTopics } from "@/components/book/topics";
 
-export const metadata: Metadata = {
-  title: "Book a Consultation | TIE Nepal",
-  description:
-    "Book a free consultation with a certified TIE Nepal counselor — online (Zoom), office visit or phone. Get personalized university picks, a scholarship assessment and a clear visa roadmap.",
-};
+export const metadata = pageMetadata(
+  "/book",
+  "Book a Consultation",
+  "Request a free video call, phone call or office visit with TIE Nepal in Pokhara. Ask about study destinations, test preparation and applications.",
+);
 
-export default async function BookPage() {
-  // Countries power the Navbar mega-menu. Kept minimal for this route.
-  const dbCountries = await prisma.country.findMany({
-    include: { universities: true },
-    orderBy: { createdAt: "asc" },
+type BookingQuery = Partial<Record<"exam" | "country" | "topic", string | string[]>>;
+
+export default async function BookPage({ searchParams }: { searchParams: Promise<BookingQuery> }) {
+  const { exam, country, topic } = await searchParams;
+  const countries = await prisma.country.findMany({
+    where: { published: true },
+    select: { slug: true, name: true, flag: true },
+    orderBy: { sortOrder: "asc" },
   });
 
-  const countries = dbCountries.map((c) => ({
-    slug: c.slug,
-    name: c.name,
-    flag: c.flag,
-    tagline: c.tagline,
-    tuition: c.tuition,
-    intake: c.intake,
-    language: c.language,
-    workWhileStudying: c.workWhileStudying,
-    postStudyWork: c.postStudyWork,
-    topUniversities: c.universities.map((u) => u.name),
-    scholarships: c.scholarships,
-    visaPathway: c.visaPathway,
-    image: c.image,
-    accent: c.accent,
-    lat: c.lat || 0,
-    lng: c.lng || 0,
-  }));
+  const exams = testPrepPrograms.map(({ slug, name }) => ({ slug, name }));
+  const selectedExam = exams.find(item => item.slug === exam)?.slug;
+  const selectedCountry = countries.find(item => item.slug === country)?.slug;
+  const selectedTopic = consultationTopics.find(item => item.slug === topic)?.slug;
 
   return (
     <>
       <Navbar countries={countries} />
-      <main className="pb-20 lg:pb-0">
-        <BookConsultation />
+      <main id="main-content" tabIndex={-1}>
+        <BookConsultation
+          key={`${selectedExam}-${selectedCountry}-${selectedTopic}`}
+          exams={exams}
+          destinations={countries}
+          initialTopic={selectedExam ?? selectedTopic}
+          initialCountry={selectedCountry}
+        />
       </main>
       <Footer />
       <MobileBottomNav />
-      <MobileBottomCTA />
     </>
   );
 }

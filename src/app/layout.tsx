@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Sora } from "next/font/google";
+import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/sora";
 import "./globals.css";
 import { homeMetadata, organizationJsonLd } from "@/lib/seo";
 import SmoothScroll from "@/components/providers/SmoothScroll";
@@ -11,22 +12,8 @@ export const metadata: Metadata = {
   },
 };
 
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
-  display: "swap",
-  variable: "--font-inter",
-});
-
-const sora = Sora({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  display: "swap",
-  variable: "--font-display",
-});
-
 export const viewport: Viewport = {
-  themeColor: "#070B14",
+  themeColor: "#eff8ff",
   width: "device-width",
   initialScale: 1,
 };
@@ -37,12 +24,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${sora.variable}`}>
+    <html lang="en">
       <body className="min-h-screen bg-ink text-mist antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
         />
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[100] focus:rounded-xl focus:bg-white focus:px-5 focus:py-3 focus:text-ocean-deep">Skip to main content</a>
         <SmoothScroll>{children}</SmoothScroll>
       </body>
     </html>

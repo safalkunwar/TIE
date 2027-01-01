@@ -34,3 +34,16 @@ images/
 # logs and build artifacts
 *.log
 build.log
+
+# Personal admissions workspace
+/scholarships-2027-28/
+
+/public/uploads/
+/.env.*
+!/.env.example
+/*.db*
+/prisma/*.db*
+
+# Private source-verification material and student media batch
+/prisma/facebook-visa-grants.private.json
+/public/students/tie-fb-*

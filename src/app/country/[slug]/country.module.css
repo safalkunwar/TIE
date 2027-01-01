@@ -1,0 +1,134 @@
+.page {
+  overflow-wrap: anywhere;
+}
+
+.page :global(.country-guide-section) {
+  scroll-margin-top: 0;
+}
+
+.page :global(.country-hero-description),
+.page :global(.country-section-heading > p),
+.page :global(.country-planner > p),
+.page :global(.country-guide-intro),
+.page :global(.country-faq-answer),
+.page :global(.country-guide-block p),
+.page :global(.country-guide-list),
+.page :global(.country-university-card p) {
+  color: #445f7a;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.page :global(.country-breadcrumb),
+.page :global(.country-hero-support),
+.page :global(.country-eyebrow),
+.page :global(.country-facts dt),
+.page :global(.country-boarding-card > div > span),
+.page :global(.country-planner-note),
+.page :global(.country-guide-tabs > button:not([aria-selected="true"])) {
+  color: #416381;
+}
+
+.page :global(.country-guide-tabs) {
+  flex-wrap: wrap;
+}
+
+.page :global(.country-guide-tabs > button),
+.page :global(.country-university-card a),
+.page :global(.country-planner .btn-primary),
+.page :global(.country-other-links a) {
+  font-size: 13px;
+  min-height: 44px;
+}
+
+.page :global(.country-guide-panel) {
+  min-height: 0;
+}
+
+.page :global(.country-faq h3) {
+  font-size: 15px;
+}
+
+.page :global(.country-facts) {
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+}
+
+.page :global(.country-facts dt) {
+  font-size: 10px;
+}
+
+.officialLink {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 15px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: #e5f0ff;
+  color: #134f96;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.officialLink:hover {
+  background: #d9eaff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 815px) {
+  .page :global(.country-facts) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0;
+  }
+
+  .page :global(.country-facts > div) {
+    padding: 16px;
+  }
+
+  .page :global(.country-facts > div:nth-child(even)) {
+    border-right: none;
+  }
+
+  .page :global(.country-facts > div:nth-child(-n + 2)) {
+    border-bottom: 1px solid #e3ecf4;
+  }
+}
+
+@media (max-width: 639px) {
+  .page :global(.country-guide-tabs > button) {
+    padding-inline: 9px;
+    font-size: 12px;
+  }
+
+  .page :global(.country-guide-panel) {
+    padding: 20px;
+  }
+
+  .page :global(.country-hero h1) {
+    font-size: clamp(36px, 10vw, 48px);
+  }
+
+  .page :global(.country-faq-answer) {
+    padding-inline: 0;
+  }
+
+  .page :global(.country-planner .btn-primary) {
+    width: 100%;
+    padding-inline: 12px;
+  }
+
+  .page :global(.country-hero-actions) {
+    row-gap: 4px;
+  }
+}
+
+@media (max-width: 375px) {
+  .page :global(.country-boarding-card > .country-flag) {
+    display: none;
+  }
+
+  .page :global(.country-facts > div) {
+    padding: 14px 12px;
+  }
+}

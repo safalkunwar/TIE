@@ -1,16 +1,3 @@
-/**
- * Consultation & lead-generation mock data.
- *
- * IMPORTANT: This file contains ONLY structured mock data + types. No business
- * logic lives here. Every shape is designed to be swapped for a real API
- * response later (Zoom scheduling, Google Calendar, scholarship management)
- * with minimal refactoring — components consume these types, not literals.
- */
-
-/* ------------------------------------------------------------------ */
-/* Consultation methods                                               */
-/* ------------------------------------------------------------------ */
-
 export type ConsultationMethodId = "online" | "office" | "phone";
 
 export type ConsultationMethod = {
@@ -42,7 +29,7 @@ export const consultationMethods: ConsultationMethod[] = [
     id: "online",
     glyph: "🎥",
     title: "Online Consultation",
-    summary: "One-on-one Zoom meeting with a certified counselor.",
+    summary: "Talk to a counsellor from home by video call.",
     duration: "30–45 min",
     highlights: [
       "Meet a certified education counselor",
@@ -50,9 +37,9 @@ export const consultationMethods: ConsultationMethod[] = [
       "Personalized university recommendations",
       "Scholarship assessment",
       "Visa guidance",
-      "Instant confirmation after booking",
+      "Meeting time confirmed by our team",
     ],
-    cta: "Schedule online meeting",
+    cta: "Request online meeting",
     schedulable: true,
     accent: "azure",
     badge: "Most popular",
@@ -61,7 +48,7 @@ export const consultationMethods: ConsultationMethod[] = [
     id: "office",
     glyph: "🏢",
     title: "Office Visit",
-    summary: "Face-to-face guidance at your nearest TIE Nepal office.",
+    summary: "Face-to-face guidance at our Pokhara office.",
     duration: "45–60 min",
     highlights: [
       "Visit the nearest TIE Nepal office",
@@ -94,75 +81,6 @@ export const consultationMethods: ConsultationMethod[] = [
 
 /* ------------------------------------------------------------------ */
 /* Scheduling (Zoom-ready)                                            */
-/* ------------------------------------------------------------------ */
-
-export type TimeSlot = {
-  /** 24h "HH:MM" — stable machine value for the future API. */
-  value: string;
-  /** Human label, e.g. "10:00 AM". */
-  label: string;
-  /** Availability so the UI can disable taken slots (mock for now). */
-  available: boolean;
-};
-
-export type TimeZoneOption = {
-  value: string; // IANA-style id, e.g. "Asia/Kathmandu"
-  label: string; // "Nepal (NPT, UTC+5:45)"
-};
-
-export const timeZones: TimeZoneOption[] = [
-  { value: "Asia/Kathmandu", label: "Nepal — NPT (UTC+5:45)" },
-  { value: "Asia/Kolkata", label: "India — IST (UTC+5:30)" },
-  { value: "Australia/Sydney", label: "Australia — AEST (UTC+10)" },
-  { value: "America/New_York", label: "USA East — EST (UTC−5)" },
-  { value: "Europe/London", label: "UK — GMT (UTC+0)" },
-  { value: "America/Toronto", label: "Canada East — EST (UTC−5)" },
-];
-
-/**
- * Mock slot generator. In production this becomes a call like
- * `GET /api/availability?date=YYYY-MM-DD&tz=Asia/Kathmandu`. The component
- * already treats it as async-shaped data, so swapping is a one-line change.
- */
-export function getAvailableSlots(dateISO: string): TimeSlot[] {
-  const base: Array<[string, string]> = [
-    ["09:00", "9:00 AM"],
-    ["10:00", "10:00 AM"],
-    ["11:00", "11:00 AM"],
-    ["12:00", "12:00 PM"],
-    ["14:00", "2:00 PM"],
-    ["15:00", "3:00 PM"],
-    ["16:00", "4:00 PM"],
-    ["17:00", "5:00 PM"],
-  ];
-  // Deterministic pseudo-availability from the date string so the mock is
-  // stable across renders but varies by day (feels real, no randomness churn).
-  const seed = dateISO.split("-").reduce((a, p) => a + Number(p), 0);
-  return base.map(([value, label], i) => ({
-    value,
-    label,
-    available: (seed + i) % 3 !== 0,
-  }));
-}
-
-export type ConsultationBooking = {
-  method: ConsultationMethodId;
-  dateISO: string;
-  slot: string;
-  timeZone: string;
-};
-
-/** Deliverables surfaced on the confirmation screen (Zoom-ready placeholders). */
-export const bookingDeliverables: { glyph: string; label: string; note: string }[] = [
-  { glyph: "🎥", label: "Zoom Meeting", note: "Auto-created when you book" },
-  { glyph: "🔒", label: "Secure Meeting Link", note: "Unique & encrypted" },
-  { glyph: "🗓️", label: "Calendar Reminder", note: "Google & Outlook invite" },
-  { glyph: "✉️", label: "Email Confirmation", note: "Sent instantly" },
-];
-
-/* ------------------------------------------------------------------ */
-/* Scholarships                                                        */
-/* ------------------------------------------------------------------ */
 
 export type ScholarshipStatus = "available" | "limited" | "closing-soon";
 
