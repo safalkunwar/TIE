@@ -204,7 +204,7 @@
     opacity: 1;
     transform: translateY(0);
   }
-  /* GSAP initial states — hidden until revealed, so no FOUC even if JS is slow */
+  /* GSAP initial states ΓÇö hidden until revealed, so no FOUC even if JS is slow */
   .reveal-init {
     opacity: 0;
   }
@@ -329,7 +329,7 @@
 .map-pin-country .country-flag { width: 31px; height: 23px; border-radius: 2px; }
 .map-pin:hover .map-pin-country, .map-pin.is-active .map-pin-country { background: white; border-color: #f1b659; }
 
-/* Visa stories — a native, touch-friendly horizontal rail. */
+/* Visa stories ΓÇö a native, touch-friendly horizontal rail. */
 .stories-section { background: linear-gradient(180deg, #f8fbff, #edf5fd); overflow: clip; }
 .stories-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; }
 .stories-heading-link { display: inline-flex; align-items: center; gap: 12px; flex-shrink: 0; margin-bottom: 7px; padding-block: 12px; font-size: 12px; font-weight: 700; color: #1e5fb4; border-bottom: 1px solid #b2cbe6; }
@@ -363,7 +363,7 @@
 .story-arrow-next:hover:not(:disabled) { background: #0b3d82; }
 .story-arrow:disabled { opacity: .3; cursor: default; }
 
-/* Destination pages — spacious, consistent with the homepage. */
+/* Destination pages ΓÇö spacious, consistent with the homepage. */
 .country-page { background: #f7faff; color: #183b60; }
 .country-hero { padding-top: 130px; padding-bottom: 16px; background: radial-gradient(ellipse at 10% 40%,#e7f1ff,transparent 60%), #f7faff; }
 .country-breadcrumb { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; font-size: 11px; color: #74889d; }
@@ -513,3 +513,9 @@
 .animate-marquee {
   animation: marquee 30s linear infinite;
 }
+
+/* Verified visa announcements without a reusable portrait remain text-only. */
+.visa-card-portrait.visa-card-portrait--text { height: 102px; }
+.visa-card-portrait--text .visa-stamp { transform: none; bottom: 15px; }
+/* Keep approved congratulatory posters whole and legible, never crop to a face. */
+.visa-card-portrait.visa-card-portrait--poster { height: auto; aspect-ratio: 1 / 1; padding: 0; background: #fff; }

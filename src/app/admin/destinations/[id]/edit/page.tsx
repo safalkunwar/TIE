@@ -376,7 +376,7 @@ export default async function EditCountryPage({
             {/* Testimonials */}
             <div className="bg-white p-6 rounded-2xl shadow space-y-4">
               <h3 className="text-lg font-semibold text-gray-900 border-b pb-2">Student stories</h3>
-              <p className="text-xs text-gray-500">Published stories marked as visa granted appear in the success carousel. Confirm the student’s approval before enabling this status.</p>
+              <p className="text-xs text-gray-500">Published stories marked as visa granted appear in the success carousel. Confirm the studentΓÇÖs approval before enabling this status.</p>
               <ul className="divide-y divide-gray-100 max-h-48 overflow-y-auto space-y-2">
                 {country.testimonials.map((tt) => (
                   <li key={tt.id} className="py-2 text-sm text-gray-800 space-y-1">
@@ -396,8 +396,9 @@ export default async function EditCountryPage({
                       </div>
                     </div>
                     <p className="text-xs text-gray-500 line-clamp-2">{tt.quote}</p>
+                    {tt.sourceUrl && /^https:\/\//i.test(tt.sourceUrl) && <a className="text-xs text-ocean underline underline-offset-2" href={tt.sourceUrl} target="_blank" rel="noopener noreferrer">Review original source</a>}
                     <form action={setTestimonialVisaStatus.bind(null, tt.id, country.id, !tt.visaGranted)}>
-                      <button type="submit" className="text-xs font-semibold text-ocean underline underline-offset-2">{tt.visaGranted ? "Visa granted · remove status" : "Confirm visa granted"}</button>
+                      <button type="submit" className="text-xs font-semibold text-ocean underline underline-offset-2">{tt.visaGranted ? "Visa granted ┬╖ remove status" : "Confirm visa granted"}</button>
                     </form>
                   </li>
                 ))}

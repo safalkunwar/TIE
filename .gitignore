@@ -34,3 +34,6 @@ images/
 # logs and build artifacts
 *.log
 build.log
+
+# Private source-verification material
+/prisma/facebook-visa-grants.private.json
